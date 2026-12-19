@@ -537,6 +537,7 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
         <span style="font-size:12.5px;font-weight:800"><span id="b-seln">0</span> sel.</span>
         <span style="flex:1"></span>
         <button class="btn" id="b-bulk-edit" style="background:rgba(255,255,255,.16);color:#fff;padding:6px 10px;font-size:12.5px;font-weight:800">✏️ Editar</button>
+        <button class="btn" id="b-bulk-ht" style="background:#f28c1e;color:#fff;padding:6px 10px;font-size:12.5px;font-weight:800">🏷️ Handtags</button>
         <button class="btn" id="b-bulk-print" style="background:rgba(255,255,255,.16);color:#fff;padding:6px 10px;font-size:12.5px;font-weight:800">🏷️ Etiquetas</button>
         <button class="btn" id="b-bulk-del" style="background:rgba(220,90,90,.35);color:#fff;padding:6px 10px;font-size:12.5px;font-weight:800">✕ Quitar</button>
       </div>
@@ -610,6 +611,7 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
     <button class="btn ghost" id="bulk-brand" style="flex:1">✏️ Marca</button>
     <button class="btn ghost" id="bulk-color" style="flex:1">✏️ Color</button>
     <button class="btn ghost" id="bulk-loc" style="flex:1 1 100%">📍 Ubicación</button>
+    <button class="btn o" id="bulk-ht" style="flex:1 1 100%">🏷️ Handtags de los seleccionados</button>
     <button class="btn ghost" id="bulk-counted" style="flex:1">✓ Contado</button>
     <button class="btn ghost" id="bulk-uncounted" style="flex:1">↺ Reiniciar</button>
     <button class="btn ghost" id="bulk-status" style="flex:1">🏷 Condición</button>
@@ -727,6 +729,7 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
         <button class="bkc" id="pmlb-markup">💲Markup%</button>
         <button class="bkc" id="pmlb-price">💲Precio</button>
         <button class="bkc" id="pmlb-loc">📍Ubicación</button>
+        <button class="bkc" id="pmlb-ht" style="background:#1a7f4e;border-color:#1a7f4e">🏷️Handtags</button>
         <button class="bkc" id="pmlb-export" style="background:#f28c1e;border-color:#f28c1e">⬇Export</button>
         <button class="bkc" id="pmlb-del" style="background:#b3261e;border-color:#b3261e">🗑</button>
       </div>
@@ -927,7 +930,8 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
         <button class="btn n block" id="edit-save">Guardar cambios</button>
       </div>
     </div>
-    <button class="btn ghost block" id="print-lbl">🖨️ Imprimir etiquetas (1 por unidad)</button>
+    <button class="btn o block" id="prod-ht">🏷️ Handtag (Marca · Tipo · Color · Talla · UPC · precio)</button>
+    <button class="btn ghost block" id="print-lbl" style="margin-top:8px">🖨️ Imprimir etiquetas (1 por unidad)</button>
     <button class="btn ghost block" id="del-prod" style="color:var(--red);border-color:#ffd8a8">🗑️ Eliminar producto de la base</button>
   </div>
 </section>
@@ -1567,7 +1571,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v129';
+var APP_VER='v130';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -3443,7 +3447,7 @@ async function markBoxCounted(val){
   toast((val?'✓ Caja contada — ':'↺ Reiniciada — ')+ok+' productos','ok');
 }
 $('#b-counted').addEventListener('click',function(){markBoxCounted(true);});
-$('#b-handtags').addEventListener('click',async function(){var ok=await saveCurBox();if(ok===false)return;handtagFlow((curBox.items||[]).filter(function(i){return +i.qty>0;}),false);});
+$('#b-handtags').addEventListener('click',async function(){var ok=await saveCurBox();if(ok===false)return;handtagFlow((curBox.items||[]).filter(function(i){return +i.qty>0;}),false,true);});
 $('#b-uncounted').addEventListener('click',function(){markBoxCounted(false);});
 function openBoxEditor(isNew){BOXFILTER='all';
   if(nav[nav.length-1]!=='s-box')nav.push('s-box');show('s-box');
@@ -4328,6 +4332,10 @@ $('#wiz-save').addEventListener('click',async()=>{
 });
 
 /* =================== LABEL PRINT (90×30 mm) =================== */
+$('#prod-ht').addEventListener('click',function(){if(!current)return;handtagFlow([Object.assign({},current,{_htq:(current.counted!=null?current.counted:current.qty)})],true);});
+$('#bulk-ht').addEventListener('click',function(){var s=new Set(INVSEL);var l=(INVROWS||[]).filter(function(d){return s.has(d.sku);}).map(function(d){return Object.assign({},d,{_htq:(d.counted!=null?d.counted:d.qty)});});if(!l.length){toast('Selecciona productos','err');return;}handtagFlow(l,false);});
+(function(){var b=document.getElementById('pmlb-ht');if(b)b.addEventListener('click',function(){var l=(RROWS||[]).filter(function(d){return PMLSEL.has(d.sku);}).map(function(d){var q=0;try{q=pmlQtyView(d);}catch(e){q=d.qty;}return Object.assign({},d,{_htq:q});});if(!l.length){toast('Selecciona productos','err');return;}handtagFlow(l,false);});
+ var c=document.getElementById('b-bulk-ht');if(c)c.addEventListener('click',function(){var l=bxSelItems();if(!l.length){toast('Marca las prendas con ☐','err');return;}handtagFlow(l,false);});})();
 $('#print-lbl').addEventListener('click',async()=>{
   if(!current)return;
   const n=await uiPrompt('Imprimir etiquetas','¿Cuántas etiquetas? (1 por unidad)', current.qty||1);
@@ -4404,13 +4412,15 @@ function renderHtBarcodes(){
     else svg.remove();
   });
 }
-async function handtagFlow(list,single){
+async function handtagFlow(list,single,wholeBox){
   list=(list||[]).filter(function(x){return x&&x.sku;});
   if(!list.length){toast('No hay prendas con cantidad para etiquetar','err');return;}
   var n;
-  if(single){var it=list[0];var c=await uiPrompt('🏷️ Handtag',[it.brand,it.style,it.color,it.size].filter(Boolean).join(' ')+'\n¿Cuántas piezas? (1 handtag por pieza)',(+it.qty||1));if(c===null)return;n=[Math.max(1,parseInt(c,10)||1)];}
-  else{n=list.map(function(x){return +x.qty||0;});var tot=n.reduce(function(s,v){return s+v;},0);
-    var okb=await uiConfirm('🏷️ Handtags de la caja','Se imprimen '+tot+' handtags (1 por pieza) de '+list.length+' productos.\nLas prendas sin UPC reciben un código interno que se guarda en el PML.',{okText:'Seguir'});if(!okb)return;}
+  if(single){var it=list[0];var c=await uiPrompt('🏷️ Handtag',[it.brand,it.style,it.color,it.size].filter(Boolean).join(' ')+'\n¿Cuántas piezas? (1 handtag por pieza)',Math.max(1,+(it._htq!=null?it._htq:it.qty)||1));if(c===null)return;n=[Math.max(1,parseInt(c,10)||1)];}
+  else if(wholeBox){n=list.map(function(x){return +x.qty||0;});var tw=n.reduce(function(s,v){return s+v;},0);var okw=await uiConfirm('🏷️ Handtags de la caja','Se imprimen '+tw+' handtags (1 por pieza) de '+list.length+' productos.',{okText:'Seguir'});if(!okw)return;}
+  else{var per=await uiPrompt('🏷️ Handtags · '+list.length+' productos','¿Cuántos handtags de cada producto?\nDéjalo VACÍO para imprimir 1 por pieza (según la cantidad).\nLas prendas sin UPC reciben un código interno que se guarda en el PML.','');if(per===null)return;
+    var pn=parseInt(per,10);n=list.map(function(x){return pn>0?pn:Math.max(1,+(x._htq!=null?x._htq:x.qty)||0);});
+    var tot=n.reduce(function(s,v){return s+v;},0);if(tot>300){var okb=await uiConfirm('🏷️ Son '+tot+' handtags','¿Imprimir los '+tot+'?',{okText:'Imprimir'});if(!okb)return;}}
   var pr=await uiPrompt('Precio (opcional)','Escribe el precio para imprimirlo en el handtag, o déjalo vacío para no poner precio.'+(single?'':'\n(Se usa el mismo precio para todas)'),'');if(pr===null)return;
   var price=parseFloat((''+pr).replace(/[^0-9.]/g,''));if(!(price>0))price=0;
   var pa=$('#printArea');pa.innerHTML='';var nuevos=0;
