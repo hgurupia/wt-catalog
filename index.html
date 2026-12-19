@@ -321,16 +321,19 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #printArea{display:block !important}
   .lbl{width:100%;height:30mm;box-sizing:border-box;padding:1mm 2mm;page-break-after:always;page-break-inside:avoid;break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden}
   .lbl:last-child{page-break-after:auto}
-  .ht{width:100%;height:30mm;box-sizing:border-box;padding:1.2mm 2.2mm;page-break-after:always;break-inside:avoid;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden;display:grid;grid-template-columns:1fr 17mm;grid-template-rows:auto auto 1fr;column-gap:2mm}
+  .ht{width:100%;height:30mm;box-sizing:border-box;padding:1.2mm 2.5mm 1mm 2.5mm;page-break-after:always;break-inside:avoid;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden;display:flex;flex-direction:column}
   .ht:last-child{page-break-after:auto}
-  .ht .hb{font-size:4.4mm;font-weight:800;text-transform:uppercase;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ht .hs{font-size:3mm;font-weight:700;line-height:1.15;margin-top:.4mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ht .hz{grid-column:2;grid-row:1/3;border:.5mm solid #000;border-radius:1.2mm;text-align:center;display:flex;flex-direction:column;justify-content:center}
-  .ht .hz small{font-size:2.2mm;font-weight:700;letter-spacing:.2mm}
-  .ht .hz b{font-size:6.2mm;line-height:1}
-  .ht .hc{grid-column:1;grid-row:3;align-self:end;min-height:0}
-  .ht .hc svg{height:12.5mm;width:auto;max-width:100%;display:block}
-  .ht .hp{grid-column:2;grid-row:3;align-self:end;text-align:center;font-size:4.6mm;font-weight:800}
+  .ht .htop{display:flex;gap:2mm;align-items:stretch}
+  .ht .hz{flex:none;width:15mm;border:.5mm solid #000;border-radius:1.2mm;text-align:center;display:flex;flex-direction:column;justify-content:center}
+  .ht .hz small{font-size:2mm;font-weight:700;letter-spacing:.2mm}
+  .ht .hz b{font-size:6mm;line-height:1}
+  .ht .htx{flex:1;min-width:0}
+  .ht .hb{font-size:4.2mm;font-weight:800;text-transform:uppercase;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht .hs{font-size:2.9mm;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht .hbot{flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:2mm;min-height:0;margin-top:.6mm}
+  .ht .hc{min-width:0;flex:1}
+  .ht .hc svg{height:11.5mm;width:auto;max-width:100%;display:block}
+  .ht .hp{font-size:4.6mm;font-weight:800;white-space:nowrap}
   .lbl .l1{font-size:4.6mm;font-weight:800;text-transform:uppercase;line-height:1;text-align:center}
   .lbl .l2{font-size:3.4mm;font-weight:700;margin-top:.6mm;text-align:center;line-height:1}
   .lbl .bc{height:13mm;width:auto;max-width:96%;margin-top:1mm}
@@ -1561,7 +1564,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v122';
+var APP_VER='v123';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -4358,9 +4361,10 @@ function itemLabel(d){
 function upcCheck(d11){var s=0;for(var i=0;i<11;i++)s+=(+d11[i])*(i%2?1:3);return (10-s%10)%10;}
 function internalUpc(){var b='2'+('0000000000'+Math.floor(Math.random()*1e10)).slice(-10);return b+upcCheck(b);}
 async function codeForItem(it){
+  var inv=null;try{var rr=await DB.bySku(it.sku);inv=Array.isArray(rr)?rr[0]:rr;}catch(e){}
+  if(inv)HT_INV[it.sku]=inv;
   var u=(''+(it.upc||'')).replace(/\D/g,'');if(u.length>=8)return {code:u,internal:false};
   if(it.ean)return {code:''+it.ean,internal:true};
-  var inv=null;try{var rr=await DB.bySku(it.sku);inv=Array.isArray(rr)?rr[0]:rr;}catch(e){}
   if(inv){var iu=(''+(inv.upc||'')).replace(/\D/g,'');if(iu.length>=8){it.upc=iu;return {code:iu,internal:false};}if(inv.ean){it.ean=''+inv.ean;return {code:it.ean,internal:true};}}
   for(var k=0;k<5;k++){var c=internalUpc();
     try{var q=await fetch(SB_URL+'/rest/v1/wt_inventory?select=sku&or=(upc.eq.'+c+',ean.eq.'+c+')',{headers:sbHeaders()});var ex=q.ok?await q.json():[];if(ex.length)continue;
@@ -4371,12 +4375,18 @@ async function codeForItem(it){
   }
   return {code:'',internal:true};
 }
+var HT_INV={};
+function htGender(g){g=(''+(g||'')).trim().toLowerCase();return {men:"Men's",ladies:"Women's",women:"Women's",youth:'Youth',kid:'Youth',kids:'Youth',baby:'Baby',unisex:'Unisex'}[g]||'';}
 function handtagEl(it,code,price){
+  var inv=HT_INV[it.sku]||{};
+  var cat=(inv.cat&&inv.cat!=='Varios')?inv.cat:((it.cat&&it.cat!=='Varios')?it.cat:'');
+  var gen=htGender(inv.gender||it.gender);
+  var size=(typeof canonSize==='function'?canonSize(it.size):'')||it.size||'';
+  var l2=[cat,it.style?('Style '+it.style):''].filter(Boolean).join(' · ');
+  var l3=[gen,it.color?('Color '+it.color):''].filter(Boolean).join(' · ');
   var el=document.createElement('div');el.className='ht';
-  var st=[it.style?('Style '+it.style):'',it.color?('Color '+it.color):''].filter(Boolean);
-  el.innerHTML='<div class="hb">'+esc(it.brand||'')+'</div><div class="hs">'+esc(st.join(' · '))+'</div>'
-    +'<div class="hz"><small>SIZE</small><b>'+esc(canonSize?canonSize(it.size)||it.size||'':it.size||'')+'</b></div>'
-    +'<div class="hc"></div>'+(price?'<div class="hp">$'+esc((+price).toFixed(2))+'</div>':'<div></div>');
+  el.innerHTML='<div class="htop"><div class="hz"><small>SIZE</small><b>'+esc(size)+'</b></div><div class="htx"><div class="hb">'+esc(it.brand||'')+'</div><div class="hs">'+esc(l2)+'</div><div class="hs">'+esc(l3)+'</div></div></div>'
+    +'<div class="hbot"><div class="hc"></div>'+(price?'<div class="hp">$'+esc((+price).toFixed(2))+'</div>':'')+'</div>';
   if(code){var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','bc');svg.dataset.code=code;svg.dataset.fmt=barFmt(code);el.querySelector('.hc').appendChild(svg);}
   return el;
 }
