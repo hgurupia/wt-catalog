@@ -379,6 +379,31 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #b-quick .qpin .qch{color:#0b3454}
   #b-quick .qadd{display:flex;gap:6px;margin-top:8px;align-items:center}
   #b-quick .qadd input{flex:1;min-width:0;padding:8px;font-size:15px}
+
+  .hjcard{display:flex;gap:10px;align-items:center;padding:12px;margin-bottom:8px;border:1.5px solid #e2e8f0;border-radius:14px;background:#fff;cursor:pointer}
+  .hjcard b{font-size:15.5px}.hjcard small{display:block;color:#64748b;font-weight:600;margin-top:2px}
+  #hj-body .hjadd{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;padding:10px;border:2px solid #f28c1e;border-radius:14px;background:#fffaf3;margin-bottom:8px}
+  #hj-body .hjadd .in{padding:9px;font-size:15px;min-width:0}
+  #hj-body .hjadd .btn{padding:9px 12px;font-size:13.5px;white-space:nowrap}
+  #hj-body .hjbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:#0b3454;color:#fff;margin-bottom:8px}
+  #hj-body .hjbar .bkc{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:7px 10px;font-weight:800;font-size:13px;cursor:pointer}
+  #hj-body .hjbar .bkc.o{background:#f28c1e;border-color:#f28c1e}
+  #hj-body .hjwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+  #hj-body table{border-collapse:collapse;width:100%}
+  #hj-body th{background:#0b3454;color:#fff;font-size:12.5px;padding:6px 4px;white-space:nowrap}
+  #hj-body td{border-bottom:1px solid #eef2f7;padding:4px;text-align:center;font-size:13px;vertical-align:middle}
+  #hj-body tr:nth-child(even) td{background:#fafcff}
+  #hj-body td.hl{text-align:left;line-height:1.15;min-width:120px}
+  #hj-body td.hl small{display:block;color:#64748b;font-weight:600}
+  #hj-body td img{width:34px;height:34px;object-fit:cover;border-radius:6px;display:block}
+  #hj-body input.hq{width:46px;height:38px;font-size:16px;font-weight:800;text-align:center;border:1.5px solid #cbd5e1;border-radius:9px}
+  #hj-body input.hq.nw{border-style:dashed;border-color:#e2b77a;background:#fffdf8}
+  #hj-body input.hq.has{border-style:solid;border-color:#1a7f4e;background:#eaf7ef;color:#11643c}
+  #hj-body input.hq.nw.has{border-color:#f28c1e;background:#fff4e6;color:#9a4f07}
+  #hj-body td.ht{font-weight:900;font-size:15px}
+  #hj-body .hst{font-size:11px;font-weight:800;color:#1a7f4e;white-space:nowrap}
+  #hj-body tr.sel td{background:#fff4e6 !important}
+  #hj-body tfoot td{font-weight:900;background:#f1f5f9}
 </style>
 </head>
 <body>
@@ -418,6 +443,7 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
     <div class="agrid">
       <button class="acard" id="home-search"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><b>Buscar</b><small>SKU · nombre · marca</small></button>
       <button class="acard" id="home-new"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span><b>Añadir</b><small>Individual o a caja</small></button>
+      <button class="acard" id="home-hoja"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></span><b>Hoja de carga</b><small>Matriz · caja · handtags · slip</small></button>
       <button class="acard" id="home-boxes"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></span><b>Cajas</b><small>Rack · etiqueta 4×6</small></button>
       <button class="acard" id="home-inv"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 4v16M15 4v16"/></svg></span><b>Inventario</b><small>Cajas · costo · precio · fotos</small></button>
       <button class="acard" id="home-pml"><span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/><circle cx="15.5" cy="14.5" r="2.2"/><path d="M15.5 13.5v2l1 .6"/></svg></span><b>Inventario VIEJO</b><small>referencia · NO usar cantidad</small></button>
@@ -506,6 +532,17 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
 </section>
 
 <!-- ============ CAJAS ============ -->
+<section class="screen" id="s-hojas">
+  <div class="top"><button class="bk" data-back>‹</button><h1>Hojas de carga</h1></div>
+  <div class="body">
+    <button class="btn o block" id="hj-new" style="font-size:16px;padding:14px">+ Nueva hoja de carga</button>
+    <div id="hj-list" style="margin-top:10px"></div>
+  </div>
+</section>
+<section class="screen" id="s-hoja">
+  <div class="top"><button class="bk" data-back>‹</button><h1 id="hj-title">Hoja</h1></div>
+  <div class="body" id="hj-body"></div>
+</section>
 <section class="screen" id="s-boxes">
   <div class="top"><button class="bk" data-back>‹</button><h1>Cajas</h1></div>
   <div class="body">
@@ -1327,7 +1364,7 @@ const DB={
 function upcVariants(u){u=(u||'').replace(/\s/g,'');const v=new Set([u]);if(u.length===13&&u[0]==='0')v.add(u.slice(1));if(u.length===12)v.add('0'+u);v.add(u.replace(/^0+/,''));return[...v].filter(Boolean);}
 
 /* =================== NAV =================== */
-function show(id){$$('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on');window.scrollTo(0,0);document.body.classList.toggle('rwide',id==='s-repr'||id==='s-pml'||id==='s-valid');updateTabbar(id);}
+function show(id){$$('.screen').forEach(s=>s.classList.remove('on'));$('#'+id).classList.add('on');window.scrollTo(0,0);document.body.classList.toggle('rwide',id==='s-repr'||id==='s-pml'||id==='s-valid'||id==='s-hoja');updateTabbar(id);}
 var TABBAR_OFF={'s-lock':1,'s-scan':1,'s-new':1,'s-ocr':1,'s-valid':1};
 var TABMAP={'s-search':'inv','s-scan':'inv','s-ocr':'inv','s-new':'inv','s-boxes':'inv','s-box':'inv','s-inv':'pml','s-invsum':'pml','s-count':'inv','s-valid':'inv','s-hist':'inv','s-colors':'inv','s-sum':'pricing','s-repr':'pricing','s-pml':'inv','s-prod':'inv','s-dedup':'inv'};
 function updateTabbar(id){
@@ -1602,7 +1639,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v134';
+var APP_VER='v135';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -3998,6 +4035,216 @@ async function qkScan(code){
     if(e.target.id==='qk-ncol'||e.target.id==='qk-ncc'){e.preventDefault();qkAddColor();return;}
     if(e.target.id==='qk-f'){e.preventDefault();var ch1=qkA('#b-quick [data-qs]').filter(function(x){return x.getAttribute('data-qs');});var nw=$('#b-quick [data-qnewstyle]');if(ch1.length===1)ch1[0].click();else if(nw)nw.click();return;}
     if(e.target.classList.contains('qq')){e.preventDefault();var a=qkA('#b-quick input.qq');var k=a.indexOf(e.target);if(a[k+1])a[k+1].focus();else qkSave(false);}
+  });
+})();
+
+
+/* ============ 🗂️ HOJAS DE CARGA (wt_config, clave hoja:<id>) ============
+   Filas = marca + estilo + color; columnas = tallas; casillas = cantidad.
+   Con filas seleccionadas: poner en caja · handtags bulk · packing slip Gurupia (interno) · exportar al PML · Excel. */
+var HJ=null,HJT=null,HJB={brand:'',style:'',rows:[],loaded:''};
+var HJSTD=['XS','S','M','L','XL','2XL','3XL'];
+function hjN(s){return ((s||'')+'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/^0+/,'');}
+function hjA(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+async function hjFetchList(){
+  try{var r=await fetch(SB_URL+'/rest/v1/wt_config?key=like.hoja:*&select=key,val,updated_at&order=updated_at.desc',{headers:sbHeaders()});return r.ok?await r.json():[];}catch(e){return [];}
+}
+async function openHojas(){if(nav[nav.length-1]!=='s-hojas')nav.push('s-hojas');show('s-hojas');var l=$('#hj-list');l.innerHTML='<div style="color:#64748b">Cargando…</div>';
+  var a=await hjFetchList();
+  if(!a.length){l.innerHTML='<div style="color:#64748b;padding:8px">Aún no hay hojas. Crea la primera con el botón naranja.</div>';return;}
+  l.innerHTML=a.map(function(x){var h=x.val||{};var p=0,n=0;(h.rows||[]).forEach(function(r){var s=hjRowTot(r);p+=s;if(s)n++;});
+    return '<div class="hjcard" data-hj="'+esc(x.key)+'"><div style="flex:1"><b>'+esc(h.name||x.key)+'</b><small>'+(h.rows||[]).length+' filas · '+p+' pzs · '+esc((h.updated_by||h.by||'')+'')+' · '+new Date(x.updated_at).toLocaleString()+'</small></div><button class="btn ghost" data-hjdel="'+esc(x.key)+'" style="padding:6px 10px;color:var(--red)">🗑</button></div>';}).join('');
+}
+async function hjNew(){var n=await uiPrompt('Nueva hoja de carga','Nombre de la hoja (ej. Lote Alternative dic):','');if(!n||!n.trim())return;
+  HJ={id:Date.now().toString(36),name:n.trim(),by:WHO,created:new Date().toISOString(),rows:[]};await hjSaveNow();hjOpen(HJ);}
+function hjOpen(h){HJ=h;HJ.rows=HJ.rows||[];if(nav[nav.length-1]!=='s-hoja')nav.push('s-hoja');show('s-hoja');$('#hj-title').textContent='🗂️ '+HJ.name;hjRender();}
+function hjSave(){clearTimeout(HJT);var s=$('#hj-st');if(s)s.textContent='guardando…';HJT=setTimeout(hjSaveNow,700);}
+async function hjSaveNow(){if(!HJ)return;HJ.updated_by=WHO;
+  var body=JSON.parse(JSON.stringify(HJ));(body.rows||[]).forEach(function(r){delete r.sel;});
+  try{var r=await fetch(SB_URL+'/rest/v1/wt_config?on_conflict=key',{method:'POST',headers:sbHeaders({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'hoja:'+HJ.id,val:body,updated_at:new Date().toISOString()})});
+    var s=$('#hj-st');if(s)s.textContent=r.ok?'✓ guardado':'⚠️ no se guardó';if(!r.ok)toast('No se pudo guardar la hoja','err');}catch(e){toast('No se pudo guardar la hoja','err');}
+}
+function hjRowTot(r){var t=0;Object.keys(r.cells||{}).forEach(function(s){t+=(+r.cells[s].q||0);});return t;}
+function hjSizes(){var m={};HJ.rows.forEach(function(r){Object.keys(r.cells||{}).forEach(function(s){m[s]=1;});});return Object.keys(m).sort(function(a,b){return sizeRank(a)-sizeRank(b);});}
+async function hjBrandRows(b){
+  if(HJB.loaded&&HJB.loaded.toLowerCase()===b.toLowerCase())return HJB.rows;
+  try{var r=await fetch(SB_URL+'/rest/v1/wt_inventory?select=sku,brand,style,color,cc,size,upc,ean,cat,gender,img&brand=ilike.'+encodeURIComponent('*'+b+'*')+'&limit=5000',{headers:sbHeaders()});HJB.rows=r.ok?await r.json():[];HJB.loaded=b;}catch(e){HJB.rows=[];}
+  var dl=$('#dl-hjstyle');if(dl){var m={};HJB.rows.forEach(function(x){if(x.style)m[x.style]=(x.cat&&x.cat!=='Varios')?x.cat:'';});dl.innerHTML=Object.keys(m).sort().map(function(k){return '<option value="'+esc(k)+'">'+esc(m[k])+'</option>';}).join('');}
+  return HJB.rows;
+}
+function hjSizeSet(list){var s={};list.forEach(function(z){if(z)s[z]=1;});if(Object.keys(s).some(function(z){return HJSTD.indexOf(z)>=0;}))HJSTD.forEach(function(z){s[z]=1;});return Object.keys(s);}
+function hjHasRow(b,st,col,cc){return HJ.rows.some(function(r){return r.brand===b&&r.style===st&&r.color===col&&(r.cc||'')===(cc||'');});}
+async function hjAddStyle(){
+  var b=($('#hj-brand').value||'').trim(),st=($('#hj-style').value||'').trim();
+  if(!b||!st){toast('Escribe marca y estilo','err');return;}
+  HJB.brand=b;var inv=await hjBrandRows(b);
+  var brandName=(inv[0]&&inv[0].brand)||b;
+  var mine=inv.filter(function(x){return hjN(x.style)===hjN(st);});
+  var added=0;
+  if(mine.length){
+    st=mine[0].style;var g={};mine.forEach(function(x){var k=(x.color||'')+'|'+(x.cc||'');(g[k]=g[k]||[]).push(x);});
+    var sizes=hjSizeSet(mine.map(function(x){return x.size;}));
+    Object.keys(g).sort().forEach(function(k){var xs=g[k],x0=xs[0];if(hjHasRow(x0.brand,st,x0.color||'',x0.cc||''))return;
+      var cells={};sizes.forEach(function(z){var x=xs.find(function(y){return y.size===z;});cells[z]=x?{q:0,sku:x.sku,upc:x.upc||x.ean||'',ex:true}:{q:0,sku:genSku(x0.brand,st,x0.cc,z),upc:'',ex:false};});
+      var w=xs.find(function(y){return y.cat&&y.cat!=='Varios';})||x0;var wi=xs.find(function(y){return y.img;})||{};
+      HJ.rows.push({id:Math.random().toString(36).slice(2,9),brand:x0.brand,style:st,color:x0.color||'',cc:x0.cc||'',cat:w.cat||'',gender:(xs.find(function(y){return y.gender;})||{}).gender||'',img:wi.img||'',cells:cells});added++;});
+  }else{
+    var ref=[],cands=[st,hjN(st),hjN(st).replace(/[A-Z]+$/,'')].filter(function(c,i,a){return c&&a.indexOf(c)===i;});
+    for(var ci=0;ci<cands.length&&!ref.length;ci++){try{var r=await fetch(SB_URL+'/rest/v1/wt_reference?style=eq.'+encodeURIComponent(cands[ci])+'&brand=ilike.'+encodeURIComponent('*'+b+'*')+'&select=style,upc,color,color_code,size,image&limit=500',{headers:sbHeaders()});ref=r.ok?await r.json():[];if(ref.length)st=cands[ci];}catch(e){}}
+    if(ref.length){
+      var g2={};ref.forEach(function(x){var k=(x.color||'')+'|'+((x.color_code||'')+'').trim();(g2[k]=g2[k]||[]).push(x);});
+      var sizes2=hjSizeSet(ref.map(function(x){return canonSize(x.size||'')||x.size;}));
+      Object.keys(g2).sort().forEach(function(k){var xs=g2[k],x0=xs[0],cc=((x0.color_code||'')+'').trim();if(hjHasRow(brandName,st,x0.color||'',cc))return;
+        var cells={};sizes2.forEach(function(z){var x=xs.find(function(y){return (canonSize(y.size||'')||y.size)===z;});cells[z]={q:0,sku:genSku(brandName,st,cc,z),upc:(x&&x.upc)||'',ex:false};});
+        HJ.rows.push({id:Math.random().toString(36).slice(2,9),brand:brandName,style:st,color:x0.color||'',cc:cc,cat:'',gender:'',img:(xs.find(function(y){return y.image;})||{}).image||'',cells:cells});added++;});
+    }
+  }
+  HJB.style=st;
+  if(added)toast(st+': '+added+' colores agregados','ok');
+  else if(mine.length)toast(st+' ya está en la hoja','ok');
+  else toast('No encontré '+st+' en el PML ni en la referencia — agrega sus colores con «+ Color»','err');
+  hjSave();hjRender();var f=hjA('#hj-body tr[data-st="'+st+'"] input.hq')[0];if(f)f.focus();
+}
+function hjAddColor(){
+  var b=(HJB.brand||($('#hj-brand').value||'')).trim(),st=(HJB.style||($('#hj-style').value||'')).trim();
+  var col=($('#hj-col').value||'').trim(),cc=(($('#hj-cc').value||'')+'').replace(/\D/g,'');
+  if(!b||!st){toast('Primero marca y estilo','err');return;}if(!col){toast('Escribe el color','err');return;}
+  var brandName=(HJB.rows[0]&&HJB.loaded&&HJB.loaded.toLowerCase()===b.toLowerCase()&&HJB.rows[0].brand)||b;
+  if(hjHasRow(brandName,st,col,cc)){toast('Ese color ya está','ok');return;}
+  var same=HJ.rows.filter(function(r){return r.style===st;});var sizes=same.length?Object.keys(same[0].cells):HJSTD.slice();
+  var cells={};sizes.forEach(function(z){cells[z]={q:0,sku:genSku(brandName,st,cc,z),upc:'',ex:false};});
+  HJ.rows.push({id:Math.random().toString(36).slice(2,9),brand:brandName,style:st,color:col,cc:cc,cat:(same[0]&&same[0].cat)||'',gender:(same[0]&&same[0].gender)||'',img:'',cells:cells});
+  $('#hj-col').value='';$('#hj-cc').value='';hjSave();hjRender();
+}
+async function hjScan(code){
+  code=(code||'').replace(/\D/g,'');if(code.length<8)return;var z=function(s){return (s||'').replace(/^0+/,'');};
+  var hit=null,hs=null;HJ.rows.forEach(function(r){Object.keys(r.cells).forEach(function(s){if(!hit&&r.cells[s].upc&&z(r.cells[s].upc)===z(code)){hit=r;hs=s;}});});
+  if(!hit){var a=[];try{a=await DB.byUPC(code);}catch(e){}
+    if(a&&a.length){var x=a[0];$('#hj-brand').value=x.brand;$('#hj-style').value=x.style;HJB.loaded='';await hjAddStyle();
+      HJ.rows.forEach(function(r){if(!hit&&r.cells[x.size]&&r.cells[x.size].sku===x.sku){hit=r;hs=x.size;}});}}
+  if(!hit){toast('UPC '+code+' no está en el PML — agrégalo con marca y estilo','err');return;}
+  hit.cells[hs].q=(+hit.cells[hs].q||0)+1;hjSave();hjRender();
+  var inp=hjA('#hj-body input.hq').find(function(i){return i.dataset.r===hit.id&&i.dataset.s===hs;});if(inp){inp.scrollIntoView({block:'center'});inp.style.boxShadow='0 0 0 4px #f28c1e';setTimeout(function(){inp.style.boxShadow='';},800);}
+  toast('+1 '+hit.style+' '+hit.color+' '+hs+' = '+hit.cells[hs].q,'ok');var s=$('#hj-scan');if(s){s.value='';s.focus();}
+}
+function hjSelRows(){return HJ.rows.filter(function(r){return r.sel;});}
+function hjRender(){
+  var el=$('#hj-body');if(!el||!HJ)return;
+  var S=hjSizes(),tot=0;HJ.rows.forEach(function(r){tot+=hjRowTot(r);});
+  var nsel=hjSelRows().length;
+  var h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">'+HJ.rows.length+' filas · '+tot+' pzs</b><span id="hj-st" style="font-size:12px;color:#64748b">✓ guardado</span><button class="btn ghost" id="hj-ren" style="padding:6px 10px;font-size:12.5px">✏️ Nombre</button></div>';
+  h+='<div class="hjadd"><input class="in" id="hj-brand" list="dl-brand" placeholder="Marca" value="'+esc(HJB.brand)+'"><input class="in" id="hj-style" list="dl-hjstyle" placeholder="Estilo (ej. 2894)" autocomplete="off"><datalist id="dl-hjstyle"></datalist><button class="btn o" id="hj-addst">+ Estilo</button>'
+    +'<input class="in" id="hj-col" placeholder="Color nuevo'+(HJB.style?' para '+esc(HJB.style):'')+'"><input class="in" id="hj-cc" inputmode="numeric" placeholder="Cód. color"><button class="btn ghost" id="hj-addcol">+ Color</button>'
+    +'<input class="in" id="hj-scan" inputmode="numeric" placeholder="📷 Escanea UPC → suma 1" style="grid-column:1/-1;font-weight:800"></div>';
+  h+='<div class="hjbar"><span class="bkc" id="hj-selall">☑︎ Todas</span><span style="font-weight:800;font-size:13px">'+nsel+' sel.</span><span style="flex:1"></span>'
+    +'<span class="bkc o" data-hjact="box">📦 Poner en caja</span><span class="bkc" data-hjact="ht">🏷️ Handtags</span><span class="bkc" data-hjact="slip">📄 Packing slip</span><span class="bkc" data-hjact="exp">⬆️ Exportar al PML</span><span class="bkc" data-hjact="xls">⬇️ Excel</span><span class="bkc" data-hjact="del">🗑</span></div>';
+  if(!HJ.rows.length){h+='<div style="color:#64748b;padding:12px">Escribe marca y estilo arriba y pulsa «+ Estilo»: se cargan todos sus colores y tallas. O escanea un UPC.</div>';el.innerHTML=h;hjBind();return;}
+  h+='<div class="hjwrap"><table><thead><tr><th>☐</th><th></th><th style="text-align:left">Marca · Estilo</th><th style="text-align:left">Color</th>'+S.map(function(s){return '<th>'+esc(s)+'</th>';}).join('')+'<th>Total</th><th>Estado</th></tr></thead><tbody>';
+  HJ.rows.forEach(function(r){var rt=hjRowTot(r);
+    var st=[];if(r.box&&r.box.length)st.push('✓ '+r.box.join(', '));if(r.tag)st.push('✓ etiquetado');if(r.exp)st.push('✓ PML');
+    h+='<tr data-st="'+esc(r.style)+'"'+(r.sel?' class="sel"':'')+'><td><input type="checkbox" data-sel="'+r.id+'"'+(r.sel?' checked':'')+' style="width:20px;height:20px"></td><td>'+(r.img?'<img src="'+esc(r.img)+'" loading="lazy">':'')+'</td>'
+      +'<td class="hl"><b>'+esc(r.brand)+'</b> '+esc(r.style)+'<small>'+esc([r.gender,r.cat].filter(Boolean).join(' '))+'</small></td><td class="hl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+'</td>'
+      +S.map(function(s){var c=r.cells[s];if(!c)return '<td style="color:#cbd5e1">·</td>';var q=+c.q||0;return '<td><input class="hq'+(c.ex?'':' nw')+(q?' has':'')+'" inputmode="numeric" pattern="[0-9]*" data-r="'+r.id+'" data-s="'+esc(s)+'" value="'+(q||'')+'" placeholder="'+(c.ex?'0':'+')+'"></td>';}).join('')
+      +'<td class="ht" data-rt="'+r.id+'">'+rt+'</td><td><span class="hst">'+esc(st.join(' · '))+'</span></td></tr>';});
+  h+='</tbody><tfoot><tr><td colspan="4" style="text-align:right">Total</td>'+S.map(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});return '<td data-ct="'+esc(s)+'">'+(v||'')+'</td>';}).join('')+'<td id="hj-gt">'+tot+'</td><td></td></tr></tfoot></table></div>'
+    +'<div style="font-size:12px;color:#64748b;margin-top:6px">Casilla punteada (+) = SKU que aún no existe en el PML; se crea al exportar, al poner en caja o al imprimir handtags.</div>';
+  el.innerHTML=h;hjBind();
+  if(HJB.brand)hjBrandRows(HJB.brand);
+}
+function hjTotals(){var gt=0;HJ.rows.forEach(function(r){var e=$('#hj-body [data-rt="'+r.id+'"]');var v=hjRowTot(r);gt+=v;if(e)e.textContent=v;});
+  hjSizes().forEach(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});var e=$('#hj-body [data-ct="'+s+'"]');if(e)e.textContent=v||'';});var g=$('#hj-gt');if(g)g.textContent=gt;}
+function hjBind(){
+  var el=$('#hj-body');if(el._b)return;el._b=1;
+  el.addEventListener('input',function(e){var i=e.target;if(!i.classList.contains('hq'))return;var r=HJ.rows.find(function(x){return x.id===i.dataset.r;});if(!r)return;var v=Math.max(0,parseInt(i.value,10)||0);r.cells[i.dataset.s].q=v;i.classList.toggle('has',v>0);hjTotals();hjSave();});
+  el.addEventListener('focusin',function(e){if(e.target.classList.contains('hq'))e.target.select();});
+  el.addEventListener('change',function(e){var c=e.target;if(c.dataset&&c.dataset.sel){var r=HJ.rows.find(function(x){return x.id===c.dataset.sel;});if(r)r.sel=c.checked;hjRender();}
+    if(c.id==='hj-brand'&&c.value.trim()){HJB.brand=c.value.trim();hjBrandRows(HJB.brand);}});
+  el.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var id=e.target.id;
+    if(id==='hj-scan'){e.preventDefault();hjScan(e.target.value);return;}
+    if(id==='hj-style'||id==='hj-brand'){e.preventDefault();hjAddStyle();return;}
+    if(id==='hj-col'||id==='hj-cc'){e.preventDefault();hjAddColor();return;}
+    if(e.target.classList.contains('hq')){e.preventDefault();var a=hjA('#hj-body input.hq');var k=a.indexOf(e.target);if(a[k+1])a[k+1].focus();}});
+  el.addEventListener('click',function(e){var t2=e.target;
+    if(t2.id==='hj-addst'){hjAddStyle();return;}
+    if(t2.id==='hj-addcol'){hjAddColor();return;}
+    if(t2.id==='hj-ren'){uiPrompt('Nombre de la hoja','',HJ.name).then(function(n){if(n&&n.trim()){HJ.name=n.trim();$('#hj-title').textContent='🗂️ '+HJ.name;hjSaveNow();}});return;}
+    if(t2.id==='hj-selall'){var all=HJ.rows.length&&HJ.rows.every(function(r){return r.sel;});HJ.rows.forEach(function(r){r.sel=!all;});hjRender();return;}
+    var a=t2.closest('[data-hjact]');if(a){hjAct(a.getAttribute('data-hjact'));}
+  });
+}
+function hjItems(rows){var out=[];rows.forEach(function(r){Object.keys(r.cells).sort(function(a,b){return sizeRank(a)-sizeRank(b);}).forEach(function(s){var c=r.cells[s];var q=+c.q||0;if(q>0)out.push({sku:c.sku,upc:c.upc||'',brand:r.brand,style:r.style,color:r.color,cc:r.cc||'',size:s,cat:r.cat||'',gender:r.gender||'',status:'New',img:r.img||'',qty:q,_r:r,_c:c});});});return out;}
+function hjClean(it){var o=Object.assign({},it);delete o._r;delete o._c;return o;}
+async function hjExport(rows,quiet){
+  var its=hjItems(rows),n=0;
+  for(var i=0;i<its.length;i++){var it=its[i];if(it._c.ex)continue;var ok=await ensureInv(hjClean(it));if(ok){it._c.ex=true;n++;}}
+  rows.forEach(function(r){if(hjRowTot(r))r.exp=true;});
+  if(!quiet)toast(n?('⬆️ '+n+' SKUs nuevos creados en el PML'):'Todo ya estaba en el PML','ok');
+  return n;
+}
+async function hjAct(k){
+  var rows=hjSelRows();
+  if(k==='del'){if(!rows.length){toast('Selecciona filas','err');return;}var ok=await uiConfirm('Quitar filas','¿Quitar '+rows.length+' filas de la hoja? (No toca cajas ni el PML)',{okText:'Quitar'});if(!ok)return;HJ.rows=HJ.rows.filter(function(r){return !r.sel;});hjSave();hjRender();return;}
+  if(!rows.length){toast('Marca las filas con ☐ (o ☑︎ Todas)','err');return;}
+  var its=hjItems(rows),pz=its.reduce(function(s,x){return s+x.qty;},0);
+  if(k!=='xls'&&!its.length){toast('Las filas seleccionadas no tienen cantidades','err');return;}
+  if(k==='exp'){var ok2=await uiConfirm('⬆️ Exportar al PML','Se crean en el inventario los SKUs que aún no existen ('+its.filter(function(x){return !x._c.ex;}).length+' de '+its.length+'), con UPC, tipo, género y foto.\nNo cambia cantidades ni publica en canales.',{okText:'Exportar'});if(!ok2)return;await hjExport(rows,false);hjSaveNow();hjRender();return;}
+  if(k==='box'){
+    var boxes=[];try{boxes=await DB.listBoxes();}catch(e){}
+    var rec=boxes.slice(0,6).map(function(b){return b.code;}).join(', ');
+    var ya=rows.filter(function(r){return r.box&&r.box.length;});
+    var code=await uiPrompt('📦 Poner en caja',its.length+' SKUs · '+pz+' pzs'+(ya.length?('\n⚠️ '+ya.length+' filas ya se pusieron en: '+ya.map(function(r){return r.box.join('/');}).join(', ')):'')+'\nCódigo de la caja (existente o nueva). Recientes: '+rec,HJ.lastBox||'');
+    if(!code||!code.trim())return;code=code.trim().toUpperCase();
+    var b=boxes.find(function(x){return (x.code||'').toUpperCase()===code;});
+    if(!b){var okn=await uiConfirm('Caja nueva','No existe '+code+'. ¿Crearla con estas '+pz+' piezas?',{okText:'Crear'});if(!okn)return;b={code:code,name:HJ.name,kind:'',rack:'',bin:'',items:[]};}
+    else{var okb=await uiConfirm('📦 '+code,'Se SUMAN '+pz+' pzs a '+code+' (hoy tiene '+(+b.pieces||0)+').',{okText:'Poner en caja'});if(!okb)return;}
+    b.items=b.items||[];var now=Date.now();
+    its.forEach(function(it){var ex=b.items.find(function(x){return x.sku===it.sku;});if(ex){ex.qty=(+ex.qty||0)+it.qty;if(!ex.loaded_at)ex.loaded_at=now;}else{var o=hjClean(it);o.loaded_at=now;b.items.push(o);}});
+    b.pieces=b.items.reduce(function(s,x){return s+(+x.qty||0);},0);
+    var kb={};b.items.forEach(function(x){if(x.brand&&(+x.qty||0)>0)kb[x.brand]=1;});
+    try{await DB.saveBox({code:b.code,name:b.name||'',kind:Object.keys(kb).join(', ')||b.kind||'',rack:b.rack||'',bin:b.bin||'',items:b.items,pieces:b.pieces});}catch(e){toast('No se pudo guardar la caja: '+String(e).slice(0,80),'err');return;}
+    rows.forEach(function(r){if(hjRowTot(r)){r.box=r.box||[];if(r.box.indexOf(code)<0)r.box.push(code);}});its.forEach(function(it){it._c.ex=true;});
+    HJ.lastBox=code;hjSaveNow();hjRender();toast('📦 '+pz+' pzs puestas en '+code,'ok');
+    recountFromBoxes(its.map(function(x){return x.sku;})).then(function(n){if(n)toast('Contado actualizado en '+n+' SKUs','ok');});
+    return;
+  }
+  if(k==='ht'){var n2=await hjExport(rows,true);if(n2)toast(n2+' SKUs nuevos creados en el PML para el handtag','ok');
+    var list=its.map(hjClean);rows.forEach(function(r){if(hjRowTot(r))r.tag=true;});hjSaveNow();hjRender();handtagFlow(list,false,true);return;}
+  if(k==='slip'){hjSlip(rows,its,pz);return;}
+  if(k==='xls'){hjXls(rows);return;}
+}
+function hjSlip(rows,its,pz){
+  var S=[];its.forEach(function(x){if(S.indexOf(x.size)<0)S.push(x.size);});S.sort(function(a,b){return sizeRank(a)-sizeRank(b);});
+  var rr=rows.filter(function(r){return hjRowTot(r)>0;});
+  var cs={};S.forEach(function(s){cs[s]=0;});
+  var body=rr.map(function(r){return '<tr><td>'+esc(r.brand)+'</td><td>'+esc(r.style)+'</td><td>'+esc(r.color)+(r.cc?' <span style="color:#666">#'+esc(r.cc)+'</span>':'')+'</td>'+S.map(function(s){var q=r.cells[s]?(+r.cells[s].q||0):0;cs[s]+=q;return '<td class="n">'+(q||'')+'</td>';}).join('')+'<td class="n"><b>'+hjRowTot(r)+'</b></td></tr>';}).join('');
+  var d=new Date();
+  var html='<div class="pslip"><div class="ph"><img src="gurupia-logo.png" alt="Gurupia"><div><h1>Packing slip</h1><div class="pm">Documento interno · '+esc(HJ.name)+'</div></div><div class="pr">'+d.toLocaleDateString()+'<br>Preparado por: '+esc(WHO||'')+'</div></div>'
+    +'<table><thead><tr><th>Marca</th><th>Estilo</th><th>Color</th>'+S.map(function(s){return '<th class="n">'+esc(s)+'</th>';}).join('')+'<th class="n">Total</th></tr></thead><tbody>'+body+'</tbody>'
+    +'<tfoot><tr><td colspan="3">Total · '+rr.length+' líneas · '+its.length+' SKUs</td>'+S.map(function(s){return '<td class="n">'+(cs[s]||'')+'</td>';}).join('')+'<td class="n">'+pz+'</td></tr></tfoot></table>'
+    +'<div class="pf"><div>Preparado por<br><br>______________________</div><div>Revisado por<br><br>______________________</div><div>Fecha<br><br>______________________</div></div></div>';
+  var st=document.getElementById('pslip-css');if(!st){st=document.createElement('style');st.id='pslip-css';document.head.appendChild(st);}
+  st.textContent='@media print{@page{size:letter;margin:12mm}#printArea .pslip{font-family:Arial,Helvetica,sans-serif;color:#000}.pslip .ph{display:flex;align-items:center;gap:14px;border-bottom:2px solid #0b3454;padding-bottom:8px;margin-bottom:10px}.pslip .ph img{height:34px}.pslip .ph h1{margin:0;font-size:20px;color:#0b3454}.pslip .pm{font-size:12px;color:#444}.pslip .pr{margin-left:auto;text-align:right;font-size:11.5px}.pslip table{width:100%;border-collapse:collapse;font-size:11px}.pslip th{background:#0b3454;color:#fff;padding:4px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}.pslip td{border-bottom:1px solid #ccc;padding:3px 4px}.pslip .n{text-align:center}.pslip tfoot td{font-weight:800;border-top:2px solid #000}.pslip tr{break-inside:avoid}.pslip .pf{display:flex;justify-content:space-between;margin-top:28px;font-size:11px}}';
+  var pa=$('#printArea');pa.innerHTML=html;
+  var done=function(){st.textContent='';window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);
+  setTimeout(function(){window.print();},250);
+}
+function hjXls(rows){
+  if(!window.XLSX){toast('El módulo de Excel no cargó — revisa internet y reintenta','err');return;}
+  var S=hjSizes();
+  var m=[['Marca','Estilo','Color','Cód. color','Tipo','Género'].concat(S).concat(['Total','Estado'])];
+  rows.forEach(function(r){m.push([r.brand,r.style,r.color,r.cc||'',r.cat||'',r.gender||''].concat(S.map(function(s){return r.cells[s]?(+r.cells[s].q||0):'';})).concat([hjRowTot(r),[(r.box||[]).join('/'),r.tag?'etiquetado':'',r.exp?'PML':''].filter(Boolean).join(' · ')]));});
+  var k=[['SKU','UPC','Marca','Estilo','Color','Cód. color','Talla','Tipo','Género','Cantidad','En PML']];
+  rows.forEach(function(r){Object.keys(r.cells).sort(function(a,b){return sizeRank(a)-sizeRank(b);}).forEach(function(s){var c=r.cells[s];if(+c.q>0)k.push([c.sku,c.upc||'',r.brand,r.style,r.color,r.cc||'',s,r.cat||'',r.gender||'',+c.q,c.ex?'sí':'nuevo']);});});
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(m),'Matriz');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(k),'SKUs');
+  XLSX.writeFile(wb,'Hoja_'+HJ.name.replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,'_')+'.xlsx');
+}
+(function(){
+  var hb=$('#home-hoja');if(hb)hb.addEventListener('click',openHojas);
+  var nb=$('#hj-new');if(nb)nb.addEventListener('click',hjNew);
+  var l=$('#hj-list');if(l)l.addEventListener('click',async function(e){
+    var d=e.target.closest('[data-hjdel]');if(d){e.stopPropagation();var ok=await uiConfirm('Borrar hoja','¿Borrar esta hoja de carga? No toca cajas ni el PML.',{okText:'Borrar'});if(!ok)return;
+      await fetch(SB_URL+'/rest/v1/wt_config?key=eq.'+encodeURIComponent(d.getAttribute('data-hjdel')),{method:'DELETE',headers:sbHeaders()});openHojas();return;}
+    var c=e.target.closest('[data-hj]');if(c){var r=await fetch(SB_URL+'/rest/v1/wt_config?key=eq.'+encodeURIComponent(c.getAttribute('data-hj'))+'&select=val',{headers:sbHeaders()});var a=r.ok?await r.json():[];if(a[0]&&a[0].val)hjOpen(a[0].val);}
   });
 })();
 
