@@ -521,11 +521,11 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
         <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div id="bm-imgwrap" title="Toca para tomar/subir foto" style="width:56px;height:56px;flex:none;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;background:#eef2f6;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:10px;color:#8aa0b3;text-align:center;line-height:1.15">📷<br>+foto</div><span class="muted" id="bm-imgnote" style="font-size:11.5px">La foto se trae de la matriz; o toca el recuadro para tomar/subir</span><input type="file" id="bm-file" accept="image/*" style="display:none"></div>
         <div style="height:6px"></div>
         <p class="muted" style="margin:0 0 6px;font-size:11.5px">¿Sin UPC? Llena marca y estilo — la app te trae colores, código, UPC y foto de la matriz.</p>
-        <div class="row2"><div><label class="fld">Marca</label><input class="in" id="bm-brand" list="dl-brand"></div><div><label class="fld">Estilo</label><input class="in" id="bm-style"></div></div>
+        <div class="row2"><div><label class="fld">Marca</label><input class="in" id="bm-brand" list="dl-brand"></div><div><label class="fld">Estilo</label><input class="in" id="bm-style" list="dl-bmstyle" autocomplete="off" placeholder="Elige o escribe"><datalist id="dl-bmstyle"></datalist></div></div>
         <div style="height:6px"></div>
         <div class="row2"><div><label class="fld">Color</label><input class="in" id="bm-color" list="dl-bmcolor"><datalist id="dl-bmcolor"></datalist></div><div><label class="fld">Cód. color</label><input class="in" id="bm-cc" inputmode="numeric"></div></div>
         <div style="height:6px"></div>
-        <div class="row2"><div><label class="fld">Talla</label><input class="in" id="bm-size"></div><div><label class="fld">Cantidad</label><input class="in" id="bm-qty" type="number" inputmode="numeric" value="1"></div></div>
+        <div class="row2"><div><label class="fld">Talla</label><input class="in" id="bm-size" list="dl-bmsize" autocomplete="off"><datalist id="dl-bmsize"></datalist></div><div><label class="fld">Cantidad</label><input class="in" id="bm-qty" type="number" inputmode="numeric" value="1"></div></div>
         <div style="height:6px"></div>
         <div class="row2"><div><label class="fld">Tipo</label><input class="in" id="bm-cat" list="dl-cat" placeholder="Polo, Hoodie…"></div><div><label class="fld">Género</label><select class="in" id="bm-gender"><option value="">—</option><option>Men</option><option>Ladies</option><option>Youth</option><option>Kid</option><option>Baby</option><option>Unisex</option></select></div></div>
         <div style="height:6px"></div>
@@ -1571,7 +1571,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v130';
+var APP_VER='v131';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -3705,6 +3705,33 @@ async function bmAutofill(){
     }catch(e){}
   }
 }
+var BMB={brand:'',rows:[]},bmBT=null;
+async function bmBrandStyles(){
+  var b=$('#bm-brand').value.trim();var dls=$('#dl-bmstyle');if(!dls)return;
+  if(b.length<2){BMB={brand:'',rows:[]};dls.innerHTML='';return;}
+  if(BMB.brand.toLowerCase()!==b.toLowerCase()){
+    try{var r=await fetch(SB_URL+'/rest/v1/wt_inventory?select=style,size,color,cc,cat,gender&brand=ilike.'+encodeURIComponent('*'+b+'*')+'&limit=5000',{headers:sbHeaders()});
+      BMB={brand:b,rows:r.ok?await r.json():[]};}catch(e){BMB={brand:b,rows:[]};}
+    var m={};BMB.rows.forEach(function(x){if(!x.style)return;var k=x.style;m[k]=m[k]||{cat:x.cat,col:{},n:0};m[k].n++;if(x.color)m[k].col[x.color]=1;if(!m[k].cat&&x.cat)m[k].cat=x.cat;});
+    dls.innerHTML=Object.keys(m).sort().map(function(k){var e=m[k],nc=Object.keys(e.col).length;return '<option value="'+esc(k)+'">'+esc([(e.cat&&e.cat!=='Varios')?e.cat:'',nc?nc+' colores':'',e.n+' SKUs'].filter(Boolean).join(' · '))+'</option>';}).join('');
+    if(Object.keys(m).length)toast(Object.keys(m).length+' estilos de '+b+' en el PML','ok');
+  }
+  bmStyleOpts();
+}
+function bmStyleOpts(){
+  var st=$('#bm-style').value.trim().toLowerCase();var dz=$('#dl-bmsize');if(!dz)return;
+  var rs=BMB.rows.filter(function(x){return (x.style||'').toLowerCase()===st;});
+  if(!rs.length){dz.innerHTML='';return;}
+  var sz={};rs.forEach(function(x){if(x.size)sz[x.size]=1;});
+  dz.innerHTML=Object.keys(sz).sort(function(a,b){return sizeRank(a)-sizeRank(b);}).map(function(s){return '<option value="'+esc(s)+'"></option>';}).join('');
+  var dc=$('#dl-bmcolor');if(dc){var have={};[].forEach.call(dc.options,function(o){have[o.value.toLowerCase()]=1;});var add='';var seen={};rs.forEach(function(x){if(x.color&&!have[x.color.toLowerCase()]&&!seen[x.color]){seen[x.color]=1;add+='<option value="'+esc(x.color)+'">'+esc(x.cc?('#'+x.cc):'')+'</option>';}});if(add)dc.innerHTML+=add;}
+  var c=$('#bm-cat'),g=$('#bm-gender');var w=rs.filter(function(x){return x.cat&&x.cat!=='Varios';})[0];if(c&&!c.value.trim()&&w)c.value=w.cat;
+  var wg=rs.filter(function(x){return x.gender;})[0];if(g&&!g.value&&wg){g.value=wg.gender;}
+}
+(function(){var b=$('#bm-brand'),s=$('#bm-style');
+  if(b){b.addEventListener('input',function(){clearTimeout(bmBT);bmBT=setTimeout(bmBrandStyles,350);});b.addEventListener('change',bmBrandStyles);b.addEventListener('focus',function(){},{passive:true});}
+  if(s){s.addEventListener('input',bmStyleOpts);s.addEventListener('change',bmStyleOpts);s.addEventListener('focus',function(){if($('#bm-brand').value.trim()&&!BMB.rows.length)bmBrandStyles();});}
+})();
 ['bm-brand','bm-style','bm-color','bm-cc','bm-size'].forEach(function(id){
   var el=$('#'+id);if(!el)return;
   el.addEventListener('change',function(){clearTimeout(bmT);bmT=setTimeout(bmAutofill,150);});
