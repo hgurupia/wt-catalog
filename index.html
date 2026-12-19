@@ -323,8 +323,8 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   .lbl:last-child{page-break-after:auto}
   .ht{width:100%;height:30mm;box-sizing:border-box;padding:1.5mm 2.5mm 1mm;page-break-after:always;break-inside:avoid;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ht:last-child{page-break-after:auto}
-  .ht .htop{display:flex;gap:2.5mm;height:15.5mm;flex:none}
-  .ht .hz{flex:none;width:15.5mm;background:#000;color:#fff;border-radius:1.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ht .htop{display:flex;gap:2.5mm;height:14.5mm;flex:none}
+  .ht .hz{flex:none;width:14.5mm;background:#000;color:#fff;border-radius:1.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
   .ht .hz small{font-size:2.4mm;font-weight:700;letter-spacing:.3mm}
   .ht .hz b{font-size:8.5mm;font-weight:800;line-height:1}
   .ht .hz b.m{font-size:7mm}
@@ -335,8 +335,8 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   .ht .hp{font-size:4.8mm;font-weight:800;white-space:nowrap;line-height:1}
   .ht .hg{font-size:3.7mm;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ht .hk{font-size:3.4mm;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ht .hc{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;margin-top:1.2mm;padding:0 1.5mm}
-  .ht .hc svg{width:100%;height:7.5mm;display:block}
+  .ht .hc{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;margin-top:1mm}
+  .ht .hc svg{height:12mm;width:auto;max-width:100%;display:block}
   .ht .hd{font-size:2.7mm;letter-spacing:.9mm;text-align:center;line-height:1;margin-top:.3mm;font-family:'Courier New',monospace;font-weight:700}
   .lbl .l1{font-size:4.6mm;font-weight:800;text-transform:uppercase;line-height:1;text-align:center}
   .lbl .l2{font-size:3.4mm;font-weight:700;margin-top:.6mm;text-align:center;line-height:1}
@@ -1568,7 +1568,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v125';
+var APP_VER='v126';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -4394,16 +4394,16 @@ function handtagEl(it,code,price){
     +'<div class="hm"><div class="hr1"><div class="hb">'+esc(it.brand||'')+'</div>'+(price?'<div class="hp">$'+esc((+price).toFixed(2))+'</div>':'')+'</div>'
     +(lg?'<div class="hg">'+esc(lg)+'</div>':'')+'<div class="hk">'+esc(lk)+'</div></div></div><div class="hc"></div>';
   if(code){var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','htbc');svg.dataset.code=code;svg.dataset.fmt=barFmt(code);el.querySelector('.hc').appendChild(svg);
-    var d=document.createElement('div');d.className='hd';d.textContent=code;el.querySelector('.hc').appendChild(d);}
+}
   return el;
 }
 function renderHtBarcodes(){
   if(!window.JsBarcode)return;
   $('#printArea').querySelectorAll('svg.htbc').forEach(function(svg){
     var code=svg.dataset.code,ok=false;
-    try{JsBarcode(svg,code,{format:svg.dataset.fmt||'CODE128',displayValue:false,margin:9,marginTop:0,marginBottom:0,height:60,width:2});ok=true;}catch(e){}
-    if(!ok){try{JsBarcode(svg,code,{format:'CODE128',displayValue:false,margin:9,marginTop:0,marginBottom:0,height:60,width:2});ok=true;}catch(e){}}
-    if(ok){var w=parseFloat(svg.getAttribute('width')),h=parseFloat(svg.getAttribute('height'));svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('preserveAspectRatio','none');}
+    try{JsBarcode(svg,code,{format:svg.dataset.fmt||'CODE128',displayValue:true,font:'Arial',fontSize:15,textMargin:1,margin:10,marginTop:0,marginBottom:0,height:46,width:2});ok=true;}catch(e){}
+    if(!ok){try{JsBarcode(svg,code,{format:'CODE128',displayValue:true,font:'Arial',fontSize:15,textMargin:1,margin:10,marginTop:0,marginBottom:0,height:46,width:2});ok=true;}catch(e){}}
+    if(ok){var w=parseFloat(svg.getAttribute('width')),h=parseFloat(svg.getAttribute('height'));svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('preserveAspectRatio','xMidYMax meet');}
     else svg.remove();
   });
 }
