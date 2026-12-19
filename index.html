@@ -321,23 +321,23 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #printArea{display:block !important}
   .lbl{width:100%;height:30mm;box-sizing:border-box;padding:1mm 2mm;page-break-after:always;page-break-inside:avoid;break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden}
   .lbl:last-child{page-break-after:auto}
-  .ht{width:100%;height:30mm;box-sizing:border-box;padding:1.5mm 2mm;page-break-after:always;break-inside:avoid;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden;display:flex;flex-direction:column}
-  .ht .htop{display:flex;gap:2mm;flex:none}
+  .ht{width:100%;height:30mm;box-sizing:border-box;padding:1.5mm 2.5mm 1mm;page-break-after:always;break-inside:avoid;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden;display:flex;flex-direction:column;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .ht:last-child{page-break-after:auto}
-  .ht .hz{flex:none;width:15mm;height:12.5mm;box-sizing:border-box;border:.6mm solid #000;border-radius:1.5mm;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
-  .ht .hz small{font-size:2.3mm;font-weight:700;letter-spacing:.3mm}
-  .ht .hz b{font-size:6.8mm;line-height:1;margin-top:.5mm}
-  .ht .hz b.l{font-size:5.5mm}
-  .ht .hm{flex:1;min-width:0;display:flex;flex-direction:column}
-  .ht .hr1{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;border-bottom:.3mm solid #000;padding-bottom:.4mm}
-  .ht .hb{font-size:4.6mm;font-weight:800;text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.2mm}
-  .ht .hp{font-size:4.6mm;font-weight:800;white-space:nowrap;line-height:1}
-  .ht .hrow{display:flex;justify-content:space-between;gap:2mm;font-size:2.9mm;line-height:1.25;margin-top:.5mm;white-space:nowrap}
-  .ht .hrow span{overflow:hidden;text-overflow:ellipsis}
-  .ht .hrow b{font-weight:800}
-  .ht .hc{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;margin-top:1mm}
-  .ht .hc svg{width:100%;height:9mm;display:block}
-  .ht .hd{font-size:2.6mm;letter-spacing:.8mm;text-align:center;line-height:1;margin-top:.3mm;font-family:'Courier New',monospace;font-weight:700}
+  .ht .htop{display:flex;gap:2.5mm;height:15.5mm;flex:none}
+  .ht .hz{flex:none;width:15.5mm;background:#000;color:#fff;border-radius:1.5mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ht .hz small{font-size:2.4mm;font-weight:700;letter-spacing:.3mm}
+  .ht .hz b{font-size:8.5mm;font-weight:800;line-height:1}
+  .ht .hz b.m{font-size:7mm}
+  .ht .hz b.l{font-size:5.2mm}
+  .ht .hm{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+  .ht .hr1{display:flex;justify-content:space-between;align-items:baseline;gap:2mm}
+  .ht .hb{font-size:4.8mm;font-weight:800;text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht .hp{font-size:4.8mm;font-weight:800;white-space:nowrap;line-height:1}
+  .ht .hg{font-size:3.7mm;font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht .hk{font-size:3.4mm;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht .hc{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;margin-top:1.2mm;padding:0 1.5mm}
+  .ht .hc svg{width:100%;height:7.5mm;display:block}
+  .ht .hd{font-size:2.7mm;letter-spacing:.9mm;text-align:center;line-height:1;margin-top:.3mm;font-family:'Courier New',monospace;font-weight:700}
   .lbl .l1{font-size:4.6mm;font-weight:800;text-transform:uppercase;line-height:1;text-align:center}
   .lbl .l2{font-size:3.4mm;font-weight:700;margin-top:.6mm;text-align:center;line-height:1}
   .lbl .bc{height:13mm;width:auto;max-width:96%;margin-top:1mm}
@@ -1568,7 +1568,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v124';
+var APP_VER='v125';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -4386,12 +4386,13 @@ function handtagEl(it,code,price){
   var cat=(inv.cat&&inv.cat!=='Varios')?inv.cat:((it.cat&&it.cat!=='Varios')?it.cat:'');
   var gen=htGender(inv.gender||it.gender);
   var size=(typeof canonSize==='function'?canonSize(it.size):'')||it.size||'';
+  var sc=size.length>=4?' class="l"':(size.length===3?' class="m"':'');
+  var lg=[gen,cat].filter(Boolean).join(' ');
+  var lk=[it.color||'',it.style?('#'+it.style):''].filter(Boolean).join('  ·  ');
   var el=document.createElement('div');el.className='ht';
-  el.innerHTML='<div class="htop"><div class="hz"><small>SIZE</small><b'+(size.length>3?' class="l"':'')+'>'+esc(size)+'</b></div>'
+  el.innerHTML='<div class="htop"><div class="hz"><small>SIZE</small><b'+sc+'>'+esc(size)+'</b></div>'
     +'<div class="hm"><div class="hr1"><div class="hb">'+esc(it.brand||'')+'</div>'+(price?'<div class="hp">$'+esc((+price).toFixed(2))+'</div>':'')+'</div>'
-    +'<div class="hrow"><span>'+(cat?'<b>'+esc(cat)+'</b>':'')+'</span><span>'+(it.style?'Style <b>'+esc(it.style)+'</b>':'')+'</span></div>'
-    +'<div class="hrow"><span>'+(it.color?'Color <b>'+esc(it.color)+'</b>':'')+'</span><span>'+(gen?'<b>'+esc(gen)+'</b>':'')+'</span></div>'
-    +'</div></div><div class="hc"></div>';
+    +(lg?'<div class="hg">'+esc(lg)+'</div>':'')+'<div class="hk">'+esc(lk)+'</div></div></div><div class="hc"></div>';
   if(code){var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','htbc');svg.dataset.code=code;svg.dataset.fmt=barFmt(code);el.querySelector('.hc').appendChild(svg);
     var d=document.createElement('div');d.className='hd';d.textContent=code;el.querySelector('.hc').appendChild(d);}
   return el;
