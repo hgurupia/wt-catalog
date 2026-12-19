@@ -388,9 +388,10 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #hj-body .hjbar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px;border-radius:12px;background:#0b3454;color:#fff;margin-bottom:8px}
   #hj-body .hjbar .bkc{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:9px;padding:7px 10px;font-weight:800;font-size:13px;cursor:pointer}
   #hj-body .hjbar .bkc.o{background:#f28c1e;border-color:#f28c1e}
-  #hj-body .hjwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
+  #hj-body .hjwrap{overflow:auto;max-height:calc(100vh - 150px);-webkit-overflow-scrolling:touch;border:1px solid #e2e8f0;border-radius:12px;background:#fff}
   #hj-body table{border-collapse:collapse;width:100%}
-  #hj-body th{background:#0b3454;color:#fff;font-size:12.5px;padding:6px 4px;white-space:nowrap}
+  #hj-body th{background:#0b3454;color:#fff;font-size:12.5px;padding:6px 4px;white-space:nowrap;position:sticky;top:0;z-index:3}
+  #hj-body tfoot td{position:sticky;bottom:0;z-index:2}
   #hj-body td{border-bottom:1px solid #eef2f7;padding:4px;text-align:center;font-size:13px;vertical-align:middle}
   #hj-body tr:nth-child(even) td{background:#fafcff}
   #hj-body td.hl{text-align:left;line-height:1.15;min-width:120px}
@@ -408,6 +409,9 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #hj-body .hrb{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 9px;font-weight:800;font-size:13px;cursor:pointer;margin:0 2px}
   #hj-body .hrb.o{background:#f28c1e;border-color:#f28c1e;color:#fff}
   #hj-body .hrb:disabled{opacity:.3;cursor:default}
+
+  #hj-body input.hcat{width:110px;padding:7px;border:1.5px solid #e2e8f0;border-radius:8px;font-weight:700;font-size:13px}
+  #hj-body input.hcat:placeholder-shown{border-style:dashed;border-color:#e2b77a}
 </style>
 </head>
 <body>
@@ -1643,7 +1647,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v136';
+var APP_VER='v137';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -4068,6 +4072,19 @@ async function hjSaveNow(){if(!HJ)return;HJ.updated_by=WHO;
   try{var r=await fetch(SB_URL+'/rest/v1/wt_config?on_conflict=key',{method:'POST',headers:sbHeaders({Prefer:'resolution=merge-duplicates,return=minimal'}),body:JSON.stringify({key:'hoja:'+HJ.id,val:body,updated_at:new Date().toISOString()})});
     var s=$('#hj-st');if(s)s.textContent=r.ok?'✓ guardado':'⚠️ no se guardó';if(!r.ok)toast('No se pudo guardar la hoja','err');}catch(e){toast('No se pudo guardar la hoja','err');}
 }
+function hjBoxed(r){var s=0;Object.keys(r.inbox||{}).forEach(function(k){s+=(+r.inbox[k]||0);});return s;}
+function hjSummary(){
+  var tot=0,box=0,bt={},ct={};
+  HJ.rows.forEach(function(r){var q=hjRowTot(r);tot+=q;var b=Math.min(hjBoxed(r),q);box+=b;var c=r.cat||'Sin tipo';if(q){ct[c]=ct[c]||{q:0,b:0};ct[c].q+=q;ct[c].b+=b;}Object.keys(r.inbox||{}).forEach(function(k){bt[k]=(bt[k]||0)+(+r.inbox[k]||0);});});
+  var pend=Math.max(0,tot-box);
+  var card=function(n,l,c){return '<div style="flex:1;min-width:92px;padding:9px 10px;border-radius:12px;background:'+c+';color:#fff"><div style="font-size:22px;font-weight:900;line-height:1">'+n+'</div><div style="font-size:11.5px;font-weight:700;opacity:.9;margin-top:3px">'+l+'</div></div>';};
+  var h='<div id="hj-sum"><div style="display:flex;gap:6px;flex-wrap:wrap">'+card(tot,'pzs en la hoja','#0b3454')+card(box,'ya en caja','#1a7f4e')+card(pend,'pendientes','#f28c1e')+'</div>';
+  var cks=Object.keys(ct).sort();
+  if(cks.length)h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+cks.map(function(c){return '<span style="padding:5px 9px;border-radius:9px;background:#fff;border:1.5px solid #e2e8f0;font-size:12.5px;font-weight:800">'+esc(c)+' <span style="color:#0b3454">'+ct[c].q+'</span>'+(ct[c].b?' <span style="color:#1a7f4e">· '+ct[c].b+' en caja</span>':'')+'</span>';}).join('')+'</div>';
+  var bks=Object.keys(bt).sort();
+  if(bks.length)h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">'+bks.map(function(k){return '<span style="padding:5px 9px;border-radius:9px;background:#eaf7ef;border:1.5px solid #1a7f4e;color:#11643c;font-size:12.5px;font-weight:800">📦 '+esc(k)+': '+bt[k]+' pzs</span>';}).join('')+'</div>';
+  return h+'</div><div style="height:8px"></div>';
+}
 function hjRowTot(r){var t=0;Object.keys(r.cells||{}).forEach(function(s){t+=(+r.cells[s].q||0);});return t;}
 function hjSizes(){var m={};HJ.rows.forEach(function(r){Object.keys(r.cells||{}).forEach(function(s){m[s]=1;});});return Object.keys(m).sort(function(a,b){return sizeRank(a)-sizeRank(b);});}
 async function hjBrandRows(b){
@@ -4136,33 +4153,35 @@ function hjRender(){
   var el=$('#hj-body');if(!el||!HJ)return;
   var S=hjSizes(),tot=0;HJ.rows.forEach(function(r){tot+=hjRowTot(r);});
   var nsel=hjSelRows().length;
-  var h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">'+HJ.rows.length+' filas · '+tot+' pzs</b><span id="hj-st" style="font-size:12px;color:#64748b">✓ guardado</span><button class="btn ghost" id="hj-ren" style="padding:6px 10px;font-size:12.5px">✏️ Nombre</button></div>';
+  var h='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><b style="flex:1;font-size:15px">'+HJ.rows.length+' filas</b><span id="hj-st" style="font-size:12px;color:#64748b">✓ guardado</span><button class="btn ghost" id="hj-ren" style="padding:6px 10px;font-size:12.5px">✏️ Nombre</button></div>';
+  h+=hjSummary();
   h+='<div class="hjadd"><input class="in" id="hj-brand" list="dl-brand" placeholder="Marca" value="'+esc(HJB.brand)+'"><input class="in" id="hj-style" list="dl-hjstyle" placeholder="Estilo (ej. 2894)" autocomplete="off"><datalist id="dl-hjstyle"></datalist><button class="btn o" id="hj-addst">+ Estilo</button>'
     +'<input class="in" id="hj-col" placeholder="Color nuevo'+(HJB.style?' para '+esc(HJB.style):'')+'"><input class="in" id="hj-cc" inputmode="numeric" placeholder="Cód. color"><button class="btn ghost" id="hj-addcol">+ Color</button>'
     +'<input class="in" id="hj-scan" inputmode="numeric" placeholder="📷 Escanea UPC → suma 1" style="grid-column:1/-1;font-weight:800"></div>';
   h+='<div class="hjbar"><span class="bkc" id="hj-selall">☑︎ Todas</span><span style="font-weight:800;font-size:13px">'+nsel+' sel.</span><span style="flex:1"></span>'
     +'<span class="bkc o" data-hjact="box">📦 Poner en caja</span><span class="bkc" data-hjact="ht">🏷️ Handtags</span><span class="bkc" data-hjact="slip">📄 Packing slip</span><span class="bkc" data-hjact="exp">⬆️ Exportar al PML</span><span class="bkc" data-hjact="xls">⬇️ Excel</span><span class="bkc" data-hjact="del">🗑</span></div>';
   if(!HJ.rows.length){h+='<div style="color:#64748b;padding:12px">Escribe marca y estilo arriba y pulsa «+ Estilo»: se cargan todos sus colores y tallas. O escanea un UPC.</div>';el.innerHTML=h;hjBind();return;}
-  h+='<div class="hjwrap"><table><thead><tr><th>☐</th><th></th><th style="text-align:left">Marca · Estilo</th><th style="text-align:left">Color</th>'+S.map(function(s){return '<th>'+esc(s)+'</th>';}).join('')+'<th>Total</th><th>Cargar</th><th>Estado</th></tr></thead><tbody>';
+  h+='<div class="hjwrap"><table><thead><tr><th>☐</th><th></th><th style="text-align:left">Marca · Estilo</th><th style="text-align:left">Tipo</th><th style="text-align:left">Color</th>'+S.map(function(s){return '<th>'+esc(s)+'</th>';}).join('')+'<th>Total</th><th>Cargar</th><th>Estado</th></tr></thead><tbody>';
   HJ.rows.forEach(function(r){var rt=hjRowTot(r);
     var st=[];if(r.box&&r.box.length)st.push('✓ '+r.box.join(', '));if(r.tag)st.push('✓ etiquetado');if(r.exp)st.push('✓ PML');
     h+='<tr data-st="'+esc(r.style)+'"'+(r.sel?' class="sel"':'')+'><td><input type="checkbox" data-sel="'+r.id+'"'+(r.sel?' checked':'')+' style="width:20px;height:20px"></td><td>'+(r.img?'<img src="'+esc(r.img)+'" loading="lazy">':'')+'</td>'
-      +'<td class="hl"><b>'+esc(r.brand)+'</b> '+esc(r.style)+'<small>'+esc([r.gender,r.cat].filter(Boolean).join(' '))+'</small></td><td class="hl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+'</td>'
+      +'<td class="hl"><b>'+esc(r.brand)+'</b> '+esc(r.style)+(r.gender?'<small>'+esc(r.gender)+'</small>':'')+'</td><td><input class="hcat" list="dl-cat" data-cat="'+r.id+'" value="'+esc(r.cat||'')+'" placeholder="Tipo…"></td><td class="hl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+'</td>'
       +S.map(function(s){var c=r.cells[s];if(!c)return '<td style="color:#cbd5e1">·</td>';var q=+c.q||0;return '<td><input class="hq'+(c.ex?'':' nw')+(q?' has':'')+'" inputmode="numeric" pattern="[0-9]*" data-r="'+r.id+'" data-s="'+esc(s)+'" value="'+(q||'')+'" placeholder="'+(c.ex?'0':'+')+'"></td>';}).join('')
       +'<td class="ht" data-rt="'+r.id+'">'+rt+'</td><td style="white-space:nowrap"><button class="hrb o" data-rowact="box" data-r="'+r.id+'"'+(rt?'':' disabled')+' title="Poner esta fila en una caja">📦 Caja</button><button class="hrb" data-rowact="ht" data-r="'+r.id+'"'+(rt?'':' disabled')+' title="Handtags de esta fila">🏷️</button></td><td><span class="hst">'+esc(st.join(' · '))+'</span></td></tr>';});
-  h+='</tbody><tfoot><tr><td colspan="4" style="text-align:right">Total</td>'+S.map(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});return '<td data-ct="'+esc(s)+'">'+(v||'')+'</td>';}).join('')+'<td id="hj-gt">'+tot+'</td><td></td><td></td></tr></tfoot></table></div>'
+  h+='</tbody><tfoot><tr><td colspan="5" style="text-align:right">Total</td>'+S.map(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});return '<td data-ct="'+esc(s)+'">'+(v||'')+'</td>';}).join('')+'<td id="hj-gt">'+tot+'</td><td></td><td></td></tr></tfoot></table></div>'
     +'<div style="font-size:12px;color:#64748b;margin-top:6px">Casilla punteada (+) = SKU que aún no existe en el PML; se crea al exportar, al poner en caja o al imprimir handtags.</div>';
   el.innerHTML=h;hjBind();
   if(HJB.brand)hjBrandRows(HJB.brand);
 }
 function hjTotals(){var gt=0;HJ.rows.forEach(function(r){var e=$('#hj-body [data-rt="'+r.id+'"]');var v=hjRowTot(r);gt+=v;if(e)e.textContent=v;hjA('#hj-body [data-rowact][data-r="'+r.id+'"]').forEach(function(b){b.disabled=!v;});});
-  hjSizes().forEach(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});var e=$('#hj-body [data-ct="'+s+'"]');if(e)e.textContent=v||'';});var g=$('#hj-gt');if(g)g.textContent=gt;}
+  hjSizes().forEach(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});var e=$('#hj-body [data-ct="'+s+'"]');if(e)e.textContent=v||'';});var g=$('#hj-gt');if(g)g.textContent=gt;var sm=$('#hj-sum');if(sm){var d=document.createElement('div');d.innerHTML=hjSummary();sm.replaceWith(d.firstChild);}}
 function hjBind(){
   var el=$('#hj-body');if(el._b)return;el._b=1;
   el.addEventListener('input',function(e){var i=e.target;if(!i.classList.contains('hq'))return;var r=HJ.rows.find(function(x){return x.id===i.dataset.r;});if(!r)return;var v=Math.max(0,parseInt(i.value,10)||0);r.cells[i.dataset.s].q=v;i.classList.toggle('has',v>0);hjTotals();hjSave();});
   el.addEventListener('focusin',function(e){if(e.target.classList.contains('hq'))e.target.select();});
   el.addEventListener('change',function(e){var c=e.target;if(c.dataset&&c.dataset.sel){var r=HJ.rows.find(function(x){return x.id===c.dataset.sel;});if(r)r.sel=c.checked;hjRender();}
-    if(c.id==='hj-brand'&&c.value.trim()){HJB.brand=c.value.trim();hjBrandRows(HJB.brand);}});
+    if(c.id==='hj-brand'&&c.value.trim()){HJB.brand=c.value.trim();hjBrandRows(HJB.brand);}
+    if(c.dataset&&c.dataset.cat){var r0=HJ.rows.find(function(x){return x.id===c.dataset.cat;});if(r0){var v=c.value.trim();HJ.rows.forEach(function(x){if(x.brand===r0.brand&&x.style===r0.style)x.cat=v;});hjSave();hjRender();toast('Tipo «'+v+'» para todo el estilo '+r0.style,'ok');}}});
   el.addEventListener('keydown',function(e){if(e.key!=='Enter')return;var id=e.target.id;
     if(id==='hj-scan'){e.preventDefault();hjScan(e.target.value);return;}
     if(id==='hj-style'||id==='hj-brand'){e.preventDefault();hjAddStyle();return;}
@@ -4207,7 +4226,7 @@ async function hjAct(k,only){
     b.pieces=b.items.reduce(function(s,x){return s+(+x.qty||0);},0);
     var kb={};b.items.forEach(function(x){if(x.brand&&(+x.qty||0)>0)kb[x.brand]=1;});
     try{await DB.saveBox({code:b.code,name:b.name||'',kind:Object.keys(kb).join(', ')||b.kind||'',rack:b.rack||'',bin:b.bin||'',items:b.items,pieces:b.pieces});}catch(e){toast('No se pudo guardar la caja: '+String(e).slice(0,80),'err');return;}
-    rows.forEach(function(r){if(hjRowTot(r)){r.box=r.box||[];if(r.box.indexOf(code)<0)r.box.push(code);}});its.forEach(function(it){it._c.ex=true;});
+    rows.forEach(function(r){var q=hjRowTot(r);if(q){r.box=r.box||[];if(r.box.indexOf(code)<0)r.box.push(code);r.inbox=r.inbox||{};r.inbox[code]=(+r.inbox[code]||0)+q;}});its.forEach(function(it){it._c.ex=true;});
     HJ.lastBox=code;hjSaveNow();hjRender();toast('📦 '+pz+' pzs puestas en '+code,'ok');
     recountFromBoxes(its.map(function(x){return x.sku;})).then(function(n){if(n)toast('Contado actualizado en '+n+' SKUs','ok');});
     return;
