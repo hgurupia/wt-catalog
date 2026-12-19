@@ -1656,7 +1656,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v142';
+var APP_VER='v143';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -4307,7 +4307,7 @@ async function hjAct(k,only){
     var rec=boxes.slice(0,6).map(function(b){return b.code;}).join(', ');
     var ya=rows.filter(function(r){return r.box&&r.box.length;});
     var code=await uiPrompt('📦 Poner en caja',its.length+' SKUs · '+pz+' pzs'+(ya.length?('\n⚠️ '+ya.length+' filas ya se pusieron en: '+ya.map(function(r){return r.box.join('/');}).join(', ')):'')+'\nCódigo de la caja (existente o nueva). Recientes: '+rec,HJ.lastBox||'');
-    if(!code||!code.trim())return;code=code.trim().toUpperCase();
+    if(!code||!code.trim())return;code=code.trim().toUpperCase();if(/^\d{1,4}$/.test(code))code='CAJA-'+('000'+code).slice(-4);else if(/^CAJA\s*-?\s*\d{1,4}$/.test(code))code='CAJA-'+('000'+code.replace(/\D/g,'')).slice(-4);
     var b=boxes.find(function(x){return (x.code||'').toUpperCase()===code;});
     if(!b){var okn=await uiConfirm('Caja nueva','No existe '+code+'. ¿Crearla con estas '+pz+' piezas?',{okText:'Crear'});if(!okn)return;b={code:code,name:HJ.name,kind:'',rack:'',bin:'',items:[]};}
     else{var okb=await uiConfirm('📦 '+code,'Se SUMAN '+pz+' pzs a '+code+' (hoy tiene '+(+b.pieces||0)+').',{okText:'Poner en caja'});if(!okb)return;}
