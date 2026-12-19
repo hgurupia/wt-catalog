@@ -419,6 +419,8 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #hj-body th.fz{z-index:4;background:#0b3454}
   #hj-body tfoot td.fz{z-index:3;background:#f1f5f9}
   #hj-body .fzl{box-shadow:4px 0 6px -3px rgba(11,52,84,.25)}
+
+  #hj-body .hnew{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:#fde68a;color:#7c4a03;font-size:11px;font-weight:800;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -1654,7 +1656,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v140';
+var APP_VER='v142';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -4103,6 +4105,7 @@ async function hjBrandRows(b){
 function hjSizeSet(list){var s={};list.forEach(function(z){if(z)s[z]=1;});if(Object.keys(s).some(function(z){return HJSTD.indexOf(z)>=0;}))HJSTD.forEach(function(z){s[z]=1;});return Object.keys(s);}
 function hjHasRow(b,st,col,cc){return HJW.some(function(r){return r.brand===b&&r.style===st&&r.color===col&&(r.cc||'')===(cc||'');});}
 async function hjAddStyle(){
+  if(!($('#hj-style').value||'').trim()){if(($('#hj-col').value||'').trim()&&HJW.length)return hjAddColor();toast('Escribe el estilo','err');return;}
   if(HJW.some(function(r){return hjRowTot(r)>0;})){var okc=await uiConfirm('Variaciones sin cargar','Tienes '+HJW.reduce(function(s,r){return s+hjRowTot(r);},0)+' pzs llenas de '+HJW[0].style+' sin cargar. ¿Cargarlas a la hoja antes de abrir el siguiente estilo?',{okText:'Cargar y seguir'});if(okc){var nx=($('#hj-style').value||'');await hjBenchGo(false);$('#hj-style').value=nx;}else return;}
   HJW=[];
   var b=($('#hj-brand').value||'').trim(),st=($('#hj-style').value||'').trim();
@@ -4130,22 +4133,52 @@ async function hjAddStyle(){
         HJW.push({id:Math.random().toString(36).slice(2,9),brand:brandName,style:st,color:x0.color||'',cc:cc,cat:(HJW[0]&&HJW[0].cat)||'',gender:(HJW[0]&&HJW[0].gender)||'',img:(xs.find(function(y){return y.image;})||{}).image||'',cells:cells});added++;});
     }
   }
+  try{var rc=await fetch(SB_URL+'/rest/v1/wt_colors?style=eq.'+encodeURIComponent(st)+'&brand=ilike.'+encodeURIComponent('*'+b+'*')+'&select=brand,code,name&limit=300',{headers:sbHeaders()});var tc=rc.ok?await rc.json():[];
+    var S0={};HJW.forEach(function(r){Object.keys(r.cells).forEach(function(s){S0[s]=1;});});var sz=Object.keys(S0);if(!sz.length)sz=HJSTD.slice();
+    tc.forEach(function(c){var cc=((c.code||'')+'').trim(),nm=(c.name||'').trim();if(!nm)return;
+      if(HJW.some(function(r){return r.style===st&&((cc&&(r.cc||'')===cc)||(r.color||'').toLowerCase()===nm.toLowerCase());}))return;
+      var cells={};sz.forEach(function(z){cells[z]={q:0,sku:genSku(brandName,st,cc,z),upc:'',ex:false};});
+      HJW.push({id:Math.random().toString(36).slice(2,9),brand:brandName,style:st,color:nm,cc:cc,cat:(HJW[0]&&HJW[0].cat)||'',gender:(HJW[0]&&HJW[0].gender)||'',img:'',tab:true,cells:cells});added++;});
+  }catch(e){}
   HJB.style=st;
   if(added)toast(st+': '+added+' colores agregados','ok');
   else if(mine.length)toast(st+' ya está en la hoja','ok');
   else toast('No encontré '+st+' en el PML ni en la referencia — agrega sus colores con «+ Color»','err');
   hjSave();hjRender();var f=hjA('#hj-bench input.hq')[0];if(f)f.focus();
 }
-function hjAddColor(){
-  var b=(HJB.brand||($('#hj-brand').value||'')).trim(),st=(HJB.style||($('#hj-style').value||'')).trim();
+async function hjAddColor(){
+  var st=((HJW[0]&&HJW[0].style)||HJB.style||($('#hj-style').value||'')).trim();
+  var b=((HJW[0]&&HJW[0].brand)||HJB.brand||($('#hj-brand').value||'')).trim();
   var col=($('#hj-col').value||'').trim(),cc=(($('#hj-cc').value||'')+'').replace(/\D/g,'');
-  if(!b||!st){toast('Primero marca y estilo','err');return;}if(!col){toast('Escribe el color','err');return;}
-  var brandName=(HJB.rows[0]&&HJB.loaded&&HJB.loaded.toLowerCase()===b.toLowerCase()&&HJB.rows[0].brand)||b;
-  if(hjHasRow(brandName,st,col,cc)){toast('Ese color ya está','ok');return;}
-  var same=HJW.concat(HJ.rows).filter(function(r){return r.style===st;});var sizes=same.length?Object.keys(same[0].cells):HJSTD.slice();
+  if(!b||!st){toast('Primero abre el estilo (marca + estilo → «+ Estilo»)','err');return;}
+  var brandName=(HJW[0]&&HJW[0].brand)||(HJB.rows[0]&&HJB.loaded&&HJB.loaded.toLowerCase()===b.toLowerCase()&&HJB.rows[0].brand)||b;
+  var same=HJW.concat(HJ.rows).filter(function(r){return r.style===st;});
+  if(!col&&!cc){toast('Escribe el color o su código','err');return;}
+  var tcol=null;try{var rq=await fetch(SB_URL+'/rest/v1/wt_colors?style=eq.'+encodeURIComponent(st)+'&brand=ilike.'+encodeURIComponent('*'+brandName.split(' ')[0]+'*')+'&select=code,name&limit=300',{headers:sbHeaders()});var tl=rq.ok?await rq.json():[];
+    tcol=tl.find(function(c){return (cc&&((c.code||'')+'').trim()===cc)||(col&&(c.name||'').toLowerCase()===col.toLowerCase());})||null;}catch(e){}
+  if(tcol){var tn=(tcol.name||'').trim(),tk=((tcol.code||'')+'').trim();
+    if(col&&cc&&(tn.toLowerCase()!==col.toLowerCase()||tk!==cc)){var okd=await uiConfirm('Color distinto en la tabla','En la tabla de colores, '+st+' tiene «'+tn+' #'+tk+'», no «'+col+' #'+cc+'». ¿Usar el de la tabla?',{okText:'Usar '+tn+' #'+tk});if(!okd)tcol=null;}
+    if(tcol){col=tn;cc=tk;}}
+  var dup=same.find(function(r){return (r.color||'').toLowerCase()===col.toLowerCase()&&(r.cc||'')===cc;});
+  if(dup){toast(col+' ya está en '+st,'ok');return;}
+  if(!col){toast('El código #'+cc+' no está en la tabla de colores de '+st+' — escribe también el nombre del color','err');return;}
+  if(tcol){var S1={};HJW.forEach(function(r){if(r.style===st)Object.keys(r.cells).forEach(function(s){S1[s]=1;});});var sz1=Object.keys(S1);if(!sz1.length)sz1=HJSTD.slice();
+    var c1={};sz1.forEach(function(z){c1[z]={q:0,sku:genSku(brandName,st,cc,z),upc:'',ex:false};});
+    HJW.push({id:Math.random().toString(36).slice(2,9),brand:brandName,style:st,color:col,cc:cc,cat:(same[0]&&same[0].cat)||'',gender:(same[0]&&same[0].gender)||'',img:'',tab:true,cells:c1});
+    $('#hj-col').value='';$('#hj-cc').value='';hjSave();hjRender();toast(col+' #'+cc+' (de la tabla de colores) agregado','ok');return;}
+  var msg='«'+col+(cc?' #'+cc:' (sin código)')+'» no existe para '+brandName+' '+st+' ni en el PML, ni en la referencia, ni en la tabla de colores.';
+  var sameName=same.find(function(r){return (r.color||'').toLowerCase()===col.toLowerCase();});
+  var sameCode=cc&&same.find(function(r){return (r.cc||'')===cc;});
+  if(sameName)msg+='\n⚠️ Ya existe '+sameName.color+' con código #'+(sameName.cc||'—')+'. ¿Seguro que es otro código?';
+  if(sameCode)msg+='\n⚠️ El código #'+cc+' ya es de '+sameCode.color+'.';
+  if(!cc)msg+='\n⚠️ Sin código de color el SKU queda incompleto.';
+  msg+='\n\nSe crea como color NUEVO marcado «🆕 revisar». Antes de cargarlo te lo vuelvo a mostrar y, al confirmarlo, queda en la tabla de colores para la próxima vez.';
+  var ok=await uiConfirm('🆕 Color nuevo',msg,{okText:'Crear para revisar'});if(!ok)return;
+  var S={};HJW.forEach(function(r){if(r.style===st)Object.keys(r.cells).forEach(function(s){S[s]=1;});});var sizes=Object.keys(S);if(!sizes.length)sizes=HJSTD.slice();
   var cells={};sizes.forEach(function(z){cells[z]={q:0,sku:genSku(brandName,st,cc,z),upc:'',ex:false};});
-  HJW.push({id:Math.random().toString(36).slice(2,9),brand:brandName,style:st,color:col,cc:cc,cat:(same[0]&&same[0].cat)||'',gender:(same[0]&&same[0].gender)||'',img:'',cells:cells});
+  HJW.push({id:Math.random().toString(36).slice(2,9),brand:brandName,style:st,color:col,cc:cc,cat:(same[0]&&same[0].cat)||'',gender:(same[0]&&same[0].gender)||'',img:'',nuevo:true,by:WHO,cells:cells});
   $('#hj-col').value='';$('#hj-cc').value='';hjSave();hjRender();
+  var f=hjA('#hj-bench input.hq').filter(function(x){return x.dataset.r===HJW[HJW.length-1].id;})[0];if(f){f.scrollIntoView({block:'center'});f.focus();}
 }
 async function hjScan(code){
   code=(code||'').replace(/\D/g,'');if(code.length<8)return;var z=function(s){return (s||'').replace(/^0+/,'');};
@@ -4165,7 +4198,7 @@ function hjBench(){
   var h='<div id="hj-bench" style="border:2px solid #f28c1e;border-radius:14px;background:#fff;margin:-2px 0 10px;overflow:hidden">'
    +'<div style="padding:9px 10px;background:#fff4e6;font-weight:800;font-size:14px">'+esc(r0.brand)+' '+esc(r0.style)+(r0.cat?' · '+esc(r0.cat):'')+' <span style="color:#64748b;font-weight:700">— '+HJW.length+' variaciones · llena lo que vas a cargar</span></div>'
    +'<div style="overflow-x:auto"><table><thead><tr><th></th><th style="text-align:left">Color</th>'+S.map(function(s){return '<th>'+esc(s)+'</th>';}).join('')+'<th>Total</th></tr></thead><tbody>';
-  HJW.forEach(function(r){h+='<tr><td>'+(r.img?'<img src="'+esc(r.img)+'" loading="lazy">':'')+'</td><td class="hl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+'</td>'
+  HJW.forEach(function(r){h+='<tr><td>'+(r.img?'<img src="'+esc(r.img)+'" loading="lazy">':'')+'</td><td class="hl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+(r.nuevo?' <span class="hnew">🆕 revisar</span>':'')+'</td>'
     +S.map(function(s){var c=r.cells[s];if(!c)return '<td style="color:#cbd5e1">·</td>';var q=+c.q||0;return '<td><input class="hq'+(c.ex?'':' nw')+(q?' has':'')+'" inputmode="numeric" pattern="[0-9]*" data-r="'+r.id+'" data-s="'+esc(s)+'" value="'+(q||'')+'" placeholder="'+(c.ex?'0':'+')+'"></td>';}).join('')
     +'<td class="ht" data-bt="'+r.id+'">'+hjRowTot(r)+'</td></tr>';});
   h+='</tbody></table></div><div style="display:flex;gap:6px;flex-wrap:wrap;padding:9px 10px;border-top:1px solid #eef2f7">'
@@ -4187,6 +4220,13 @@ function hjMerge(list){
 async function hjBenchGo(box){
   var list=HJW.filter(function(r){return hjRowTot(r)>0;});
   if(!list.length){toast('Escribe cantidades en las variaciones','err');return;}
+  var nv=list.filter(function(r){return r.nuevo;});
+  if(nv.length){var okv=await uiConfirm('🆕 Revisa los colores nuevos','Vas a cargar colores que NO existen en el PML ni en la referencia:\n\n'+nv.map(function(r){return '• '+r.brand+' '+r.style+' — '+r.color+(r.cc?' #'+r.cc:' (sin código)')+' · '+hjRowTot(r)+' pzs';}).join('\n')+'\n\n¿Están revisados (nombre y código del color)? Los que tienen código se guardan en la tabla de colores.',{okText:'Sí, cargar'});if(!okv)return;
+    for(var vi=0;vi<nv.length;vi++){var v=nv[vi];if(!v.cc)continue;
+      try{var ex=await fetch(SB_URL+'/rest/v1/wt_colors?style=eq.'+encodeURIComponent(v.style)+'&brand=eq.'+encodeURIComponent(v.brand)+'&code=eq.'+encodeURIComponent(v.cc)+'&select=name',{headers:sbHeaders()});var ea=ex.ok?await ex.json():[];
+        if(!ea.length){var pr=await fetch(SB_URL+'/rest/v1/wt_colors',{method:'POST',headers:sbHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({brand:v.brand,style:v.style,code:v.cc,name:v.color})});if(pr.ok)toast('🎨 '+v.color+' #'+v.cc+' guardado en la tabla de colores','ok');}
+        v.nuevo=false;}catch(e){}}
+  }
   if(box){await hjAct('box',list);if(!list.some(function(r){return r.box&&r.box.length;}))return;}
   hjMerge(list);var pz=list.reduce(function(s,r){return s+hjRowTot(r);},0);
   HJW=[];HJB.style='';hjSave();hjRender();toast('✓ '+pz+' pzs cargadas a la hoja','ok');
@@ -4210,7 +4250,7 @@ function hjRender(){
   HJ.rows.forEach(function(r){var rt=hjRowTot(r);
     var st=[];if(r.box&&r.box.length)st.push('✓ '+r.box.join(', '));if(r.tag)st.push('✓ etiquetado');if(r.exp)st.push('✓ PML');
     h+='<tr data-st="'+esc(r.style)+'"'+(r.sel?' class="sel"':'')+'><td class="fz"><input type="checkbox" data-sel="'+r.id+'"'+(r.sel?' checked':'')+' style="width:20px;height:20px"></td><td class="fz">'+(r.img?'<img src="'+esc(r.img)+'" loading="lazy">':'')+'</td>'
-      +'<td class="hl fz"><b>'+esc(r.brand)+'</b> '+esc(r.style)+(r.gender?'<small>'+esc(r.gender)+'</small>':'')+'</td><td class="hl fz fzl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+'</td><td><input class="hcat" list="dl-cat" data-cat="'+r.id+'" value="'+esc(r.cat||'')+'" placeholder="Tipo…"></td>'
+      +'<td class="hl fz"><b>'+esc(r.brand)+'</b> '+esc(r.style)+(r.gender?'<small>'+esc(r.gender)+'</small>':'')+'</td><td class="hl fz fzl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+(r.nuevo?' <span class="hnew">🆕 revisar</span>':'')+'</td><td><input class="hcat" list="dl-cat" data-cat="'+r.id+'" value="'+esc(r.cat||'')+'" placeholder="Tipo…"></td>'
       +S.map(function(s){var c=r.cells[s];if(!c)return '<td style="color:#cbd5e1">·</td>';var q=+c.q||0;return '<td><input class="hq'+(c.ex?'':' nw')+(q?' has':'')+'" inputmode="numeric" pattern="[0-9]*" data-r="'+r.id+'" data-s="'+esc(s)+'" value="'+(q||'')+'" placeholder="'+(c.ex?'0':'+')+'"></td>';}).join('')
       +'<td class="ht" data-rt="'+r.id+'">'+rt+'</td><td style="white-space:nowrap"><button class="hrb o" data-rowact="box" data-r="'+r.id+'"'+(rt?'':' disabled')+' title="Poner esta fila en una caja">📦 Caja</button><button class="hrb" data-rowact="ht" data-r="'+r.id+'"'+(rt?'':' disabled')+' title="Handtags de esta fila">🏷️</button></td><td><span class="hst">'+esc(st.join(' · '))+'</span></td></tr>';});
   h+='</tbody><tfoot><tr><td colspan="4" class="fz" style="text-align:right">Total</td><td></td>'+S.map(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});return '<td data-ct="'+esc(s)+'">'+(v||'')+'</td>';}).join('')+'<td id="hj-gt">'+tot+'</td><td></td><td></td></tr></tfoot></table></div>'
