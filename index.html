@@ -535,6 +535,8 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
         <div class="row2"><div><label class="fld">Género</label><select class="in" id="be-gender"><option value="">— (no cambiar)</option><option>Men</option><option>Ladies</option><option>Youth</option><option>Kid</option><option>Baby</option><option>Unisex</option></select></div><div><label class="fld">Condición</label><select class="in" id="be-status"><option value="">— (no cambiar)</option><option>New</option><option>As new no hand tag</option><option>Good conditions</option><option>Liquidation</option></select></div></div>
         <div class="row2" style="margin-top:8px"><button class="btn o" id="be-apply" style="flex:1">Aplicar a seleccionados</button><button class="btn ghost" id="be-cancel" style="flex:1">Cancelar</button></div>
       </div>
+      <div id="b-loaded" style="margin-top:12px"></div>
+      <div id="b-filter" style="display:flex;gap:6px;margin-top:10px"></div>
       <div id="b-items" style="margin-top:10px"></div>
     </div>
     <button class="btn ghost block" id="b-manifest-btn">👁️ Ver manifiesto de la caja</button>
@@ -1548,7 +1550,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v119';
+var APP_VER='v121';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -3425,7 +3427,7 @@ async function markBoxCounted(val){
 }
 $('#b-counted').addEventListener('click',function(){markBoxCounted(true);});
 $('#b-uncounted').addEventListener('click',function(){markBoxCounted(false);});
-function openBoxEditor(isNew){
+function openBoxEditor(isNew){BOXFILTER='all';
   if(nav[nav.length-1]!=='s-box')nav.push('s-box');show('s-box');
   $('#box-title').textContent=isNew?'Nueva caja':('Caja '+curBox.code);
   $('#b-code').value=curBox.code;$('#b-rack').value=curBox.rack||'';$('#b-bin').value=curBox.bin||'';$('#b-name').value=curBox.name||'';
@@ -3477,14 +3479,41 @@ function boxItemImgFile(idx,f,el){
     saveBoxDraft();refreshManifest();toast('Imagen guardada y asociada al SKU','ok');
   };im.src=rd.result;};rd.readAsDataURL(f);
 }
+/* ===== v121 · CARGADO EN ESTA CAJA: lo que llevas, en el orden en que lo cargaste ===== */
+var BOXFILTER='all';
+function stampLoaded(){(curBox&&curBox.items||[]).forEach(function(it){if(+it.qty>0){if(!it.loaded_at)it.loaded_at=Date.now();}else if(it.loaded_at){delete it.loaded_at;}});}
+function renderBoxFilter(){
+  var F=$('#b-filter');if(!F)return;var items=(curBox&&curBox.items)||[];
+  var done=items.filter(function(i){return +i.qty>0;}).length;
+  var opts=[['all','Todas ('+items.length+')'],['done','✅ Cargadas ('+done+')'],['todo','⏳ Pendientes ('+(items.length-done)+')']];
+  F.innerHTML=opts.map(function(o){var on=BOXFILTER===o[0];return '<button data-f="'+o[0]+'" style="flex:1;border:1px solid '+(on?'#0d2f4b':'#cbd5e1')+';background:'+(on?'#0d2f4b':'#fff')+';color:'+(on?'#fff':'#0d2f4b')+';border-radius:9px;padding:7px 4px;font-weight:700;font-size:12px">'+o[1]+'</button>';}).join('');
+  F.querySelectorAll('button').forEach(function(b){b.onclick=function(){BOXFILTER=b.getAttribute('data-f');renderBoxItems();};});
+}
+function renderBoxLoaded(){
+  var P=$('#b-loaded');if(!P)return;var items=(curBox&&curBox.items)||[];
+  var L=items.map(function(it,idx){return {it:it,idx:idx};}).filter(function(x){return +x.it.qty>0;}).sort(function(a,b){return (a.it.loaded_at||0)-(b.it.loaded_at||0);});
+  var pz=L.reduce(function(s,x){return s+(+x.it.qty||0);},0);
+  if(!L.length){P.innerHTML='<div style="border:1px dashed #cbd5e1;border-radius:12px;padding:10px;font-size:13px;color:#5f6d7c">📋 <b>Cargado en esta caja:</b> nada todavía. A medida que pongas cantidades, aquí aparece la lista en el orden en que las cargas.</div>';return;}
+  var hm=function(ts){if(!ts)return '';var d=new Date(ts);return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);};
+  var last=L[L.length-1];
+  var rows=L.map(function(x,n){var it=x.it;var nm=[it.style,it.color,it.size].filter(Boolean).join(' · ');var isLast=x===last;
+    return '<div class="bl-row" data-i="'+x.idx+'" style="display:flex;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid #eef2f6;cursor:pointer;'+(isLast?'background:#eaf6ef;':'')+'"><span style="width:24px;text-align:right;color:#8aa0b3;font-size:12px">'+(n+1)+'</span><span style="flex:1;min-width:0;font-size:13px"><b>'+esc(it.brand||'')+'</b> '+esc(nm)+'<br><span style="font-size:11px;color:#8aa0b3">'+esc(it.sku||'')+'</span></span><span style="font-weight:800;font-size:15px;color:#0d2f4b">'+(+it.qty)+'</span><span style="width:40px;text-align:right;font-size:11px;color:#8aa0b3">'+hm(it.loaded_at)+'</span></div>';}).join('');
+  P.innerHTML='<div style="border:2px solid #1a7f4e;border-radius:12px;overflow:hidden"><div style="background:#1a7f4e;color:#fff;padding:8px 10px;display:flex;justify-content:space-between;align-items:center"><b>📋 Cargado en esta caja</b><b>'+L.length+' SKUs · '+pz+' pzs</b></div>'
+    +'<div style="padding:6px 10px;font-size:12px;color:#1a7f4e;background:#f3faf6">Último: <b>'+esc([last.it.brand,last.it.style,last.it.color,last.it.size].filter(Boolean).join(' '))+'</b> × '+(+last.it.qty)+'</div>'
+    +'<div style="max-height:260px;overflow:auto;padding:0 6px">'+rows+'</div></div>';
+  P.querySelectorAll('.bl-row').forEach(function(r){r.onclick=function(){var e=document.getElementById('bi-'+r.getAttribute('data-i'));if(e){e.scrollIntoView({behavior:'smooth',block:'center'});e.style.boxShadow='0 0 0 3px #1a7f4e';setTimeout(function(){e.style.boxShadow='';},1500);}};});
+}
 function renderBoxItems(){saveBoxDraft();
   const L=$('#b-items'),items=curBox.items||[];
-  $('#b-count').textContent=items.length;$('#b-pieces').textContent=boxPieces();
-  if(!items.length){L.innerHTML='<p class="muted">Vacía. Escanea o busca para agregar prendas.</p>';return;}
+  $('#b-count').textContent=items.length;$('#b-pieces').textContent=boxPieces();stampLoaded();renderBoxLoaded();
+  if(!items.length){var _bf=$('#b-filter');if(_bf)_bf.innerHTML='';L.innerHTML='<p class="muted">Vacía. Escanea o busca para agregar prendas.</p>';return;}
   L.innerHTML='';
+  stampLoaded();renderBoxFilter();
   items.forEach((it,idx)=>{
+    if(BOXFILTER==='done'&&!(+it.qty>0))return;
+    if(BOXFILTER==='todo'&&(+it.qty>0))return;
     const name=[it.brand,it.style,it.color,it.size].filter(Boolean).join(' ')||it.sku;
-    const el=document.createElement('div');el.style.cssText='border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin-bottom:8px';
+    const el=document.createElement('div');el.id='bi-'+idx;el.style.cssText='border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin-bottom:8px';
     const sub=[(it.cc?('cód '+esc(it.cc)):''),(it.upc?('UPC '+esc(it.upc)):'sin UPC')].filter(Boolean).join(' · ');
     const img0=imgForItem(it);
     const imgHTML='<div class="bi-imgwrap" title="Toca para tomar/subir foto" style="width:52px;height:52px;flex:none;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid #e5e7eb;background:'+(img0?'#fff':'#eef2f6')+';font-size:10px;color:#8aa0b3;text-align:center;line-height:1.15">'+(img0?('<img src="'+esc(img0)+'" style="width:100%;height:100%;object-fit:cover">'):'📷<br>+foto')+'</div><input type="file" class="bi-file" accept="image/*" style="display:none">';
@@ -3494,7 +3523,7 @@ function renderBoxItems(){saveBoxDraft();
       +'<div class="row2" style="margin-top:6px"><input class="in bi-size" placeholder="Talla"><input class="in bi-cat" list="dl-cat" placeholder="Tipo (Polo, Hoodie…)"></div>'
       +'<div class="row2" style="margin-top:6px"><select class="in bi-gender"><option value="">Género —</option><option>Men</option><option>Ladies</option><option>Youth</option><option>Kid</option><option>Baby</option><option>Unisex</option></select><input class="in bi-sku" placeholder="SKU (editable)" style="font-size:12px"></div>'
       +'<div class="row2" style="margin-top:6px"><div><label class="fld" style="font-size:10px;margin-bottom:2px">Condición</label><select class="in bi-status">'+condOpts(it.status)+'</select></div><div></div></div>';
-    el.querySelector('.bi-qty').addEventListener('input',e=>{curBox.items[idx].qty=Math.max(0,parseInt(e.target.value,10)||0);$('#b-pieces').textContent=boxPieces();refreshManifest();});
+    el.querySelector('.bi-qty').addEventListener('input',e=>{curBox.items[idx].qty=Math.max(0,parseInt(e.target.value,10)||0);$('#b-pieces').textContent=boxPieces();stampLoaded();renderBoxLoaded();renderBoxFilter();el.style.borderColor=(+curBox.items[idx].qty>0)?'#1a7f4e':'#e5e7eb';refreshManifest();});
     el.querySelector('.bi-del').addEventListener('click',()=>{curBox.items.splice(idx,1);renderBoxItems();});
     el.querySelector('.bi-print').addEventListener('click',async()=>{const it2=curBox.items[idx];const n=await uiPrompt('Imprimir etiqueta 9×3',[it2.brand,it2.style,it2.color,it2.size].filter(Boolean).join(' ')+'\n¿Cuántas etiquetas de esta prenda?',(+it2.qty||1));if(n===null)return;const s=document.getElementById('boxpage');if(s)s.remove();printItems({brand:it2.brand,style:it2.style,color:it2.color,size:it2.size,gender:it2.gender||'',cat:it2.cat||'',upc:it2.upc||'',sku:it2.sku},Math.max(1,+n||1));});
     const syncHead=()=>{const p=curBox.items[idx];const hn=el.querySelector('.bi-name');if(hn)hn.textContent=[p.brand,p.style,p.color,p.size].filter(Boolean).join(' ')||p.sku||'';const hs=el.querySelector('.bi-sub');if(hs)hs.textContent=[(p.cc?('cód '+p.cc):''),(p.upc?('UPC '+p.upc):'sin UPC')].filter(Boolean).join(' · ');};
@@ -3514,6 +3543,7 @@ function renderBoxItems(){saveBoxDraft();
     if(imgw&&fileI){imgw.addEventListener('click',()=>fileI.click());fileI.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)boxItemImgFile(idx,f,el);e.target.value='';});}
     const ck=el.querySelector('.bi-ck');if(ck)ck.addEventListener('click',e=>{e.stopPropagation();curBox.items[idx]._sel=!curBox.items[idx]._sel;ck.textContent=curBox.items[idx]._sel?'☑️':'⬜️';el.style.background=curBox.items[idx]._sel?'#eef5fb':'';refreshBoxBulk();});
     if(it._sel)el.style.background='#eef5fb';
+    if(+it.qty>0)el.style.borderColor='#1a7f4e';
     L.appendChild(el);
   });
   refreshManifest();refreshBoxBulk();
