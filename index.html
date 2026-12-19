@@ -321,6 +321,16 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #printArea{display:block !important}
   .lbl{width:100%;height:30mm;box-sizing:border-box;padding:1mm 2mm;page-break-after:always;page-break-inside:avoid;break-inside:avoid;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden}
   .lbl:last-child{page-break-after:auto}
+  .ht{width:100%;height:30mm;box-sizing:border-box;padding:1.2mm 2.2mm;page-break-after:always;break-inside:avoid;font-family:Arial,Helvetica,sans-serif;color:#000;overflow:hidden;display:grid;grid-template-columns:1fr 17mm;grid-template-rows:auto auto 1fr;column-gap:2mm}
+  .ht:last-child{page-break-after:auto}
+  .ht .hb{font-size:4.4mm;font-weight:800;text-transform:uppercase;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht .hs{font-size:3mm;font-weight:700;line-height:1.15;margin-top:.4mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht .hz{grid-column:2;grid-row:1/3;border:.5mm solid #000;border-radius:1.2mm;text-align:center;display:flex;flex-direction:column;justify-content:center}
+  .ht .hz small{font-size:2.2mm;font-weight:700;letter-spacing:.2mm}
+  .ht .hz b{font-size:6.2mm;line-height:1}
+  .ht .hc{grid-column:1;grid-row:3;align-self:end;min-height:0}
+  .ht .hc svg{height:12.5mm;width:auto;max-width:100%;display:block}
+  .ht .hp{grid-column:2;grid-row:3;align-self:end;text-align:center;font-size:4.6mm;font-weight:800}
   .lbl .l1{font-size:4.6mm;font-weight:800;text-transform:uppercase;line-height:1;text-align:center}
   .lbl .l2{font-size:3.4mm;font-weight:700;margin-top:.6mm;text-align:center;line-height:1}
   .lbl .bc{height:13mm;width:auto;max-width:96%;margin-top:1mm}
@@ -548,6 +558,7 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
     <button class="btn ghost block" id="b-complete" style="margin-top:8px">🧩 Completar datos de los items (UPC + códigos)</button>
     <button class="btn ghost block" id="b-stock" style="margin-top:8px">🔁 Recalcular Contado desde las cajas</button>
     <button class="btn b block" id="b-print" style="margin-top:8px">🖨️ Imprimir etiqueta 4×6 (caja)</button>
+    <button class="btn o block" id="b-handtags" style="margin-top:8px">🏷️ Handtags de toda la caja (1 por pieza)</button>
     <button class="btn b block" id="b-print-items" style="margin-top:8px">🏷️ Imprimir etiquetas de prendas (90×30)</button>
     <button class="btn ghost block" id="b-del" style="margin-top:8px;color:#5f6d7c">🗑️ Borrar caja</button>
   </div>
@@ -1077,7 +1088,7 @@ const DB={
     const u=(upc||'').trim();if(!u)return[];
     if(MODE==='online'){
       const keys=upcVariants(u).map(encodeURIComponent).join(',');
-      const r=await fetch(SB_URL+'/rest/v1/wt_inventory?upc=in.('+keys+')&select=*',{headers:sbHeaders()});
+      const r=await fetch(SB_URL+'/rest/v1/wt_inventory?or=(upc.in.('+keys+'),ean.in.('+keys+'))&select=*',{headers:sbHeaders()});
       return r.ok?await r.json():[];
     }
     const set=new Set(upcVariants(u));return (localDB()||[]).filter(d=>set.has((d.upc||'').trim()));
@@ -1550,7 +1561,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v121';
+var APP_VER='v122';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -3426,6 +3437,7 @@ async function markBoxCounted(val){
   toast((val?'✓ Caja contada — ':'↺ Reiniciada — ')+ok+' productos','ok');
 }
 $('#b-counted').addEventListener('click',function(){markBoxCounted(true);});
+$('#b-handtags').addEventListener('click',async function(){var ok=await saveCurBox();if(ok===false)return;handtagFlow((curBox.items||[]).filter(function(i){return +i.qty>0;}),false);});
 $('#b-uncounted').addEventListener('click',function(){markBoxCounted(false);});
 function openBoxEditor(isNew){BOXFILTER='all';
   if(nav[nav.length-1]!=='s-box')nav.push('s-box');show('s-box');
@@ -3513,19 +3525,19 @@ function renderBoxItems(){saveBoxDraft();
     if(BOXFILTER==='done'&&!(+it.qty>0))return;
     if(BOXFILTER==='todo'&&(+it.qty>0))return;
     const name=[it.brand,it.style,it.color,it.size].filter(Boolean).join(' ')||it.sku;
-    const el=document.createElement('div');el.id='bi-'+idx;el.style.cssText='border:1px solid #e5e7eb;border-radius:10px;padding:8px;margin-bottom:8px';
+    const el=document.createElement('div');el.id='bi-'+idx;el.style.cssText='border:1.5px solid #c9d4df;border-left:6px solid #0d2f4b;border-radius:12px;padding:10px 10px 10px 12px;margin-bottom:16px;background:'+(idx%2?'#f7fafd':'#fff')+';box-shadow:0 2px 8px rgba(13,47,75,.10)';
     const sub=[(it.cc?('cód '+esc(it.cc)):''),(it.upc?('UPC '+esc(it.upc)):'sin UPC')].filter(Boolean).join(' · ');
     const img0=imgForItem(it);
     const imgHTML='<div class="bi-imgwrap" title="Toca para tomar/subir foto" style="width:52px;height:52px;flex:none;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid #e5e7eb;background:'+(img0?'#fff':'#eef2f6')+';font-size:10px;color:#8aa0b3;text-align:center;line-height:1.15">'+(img0?('<img src="'+esc(img0)+'" style="width:100%;height:100%;object-fit:cover">'):'📷<br>+foto')+'</div><input type="file" class="bi-file" accept="image/*" style="display:none">';
-    el.innerHTML='<div style="display:flex;align-items:center;gap:8px"><div class="bi-ck" style="font-size:20px;cursor:pointer;flex:none;user-select:none">'+(it._sel?'☑️':'⬜️')+'</div>'+imgHTML+'<div style="flex:1;min-width:0"><div class="bi-name" style="font-weight:600;font-size:14px">'+esc(name)+'</div><div class="bi-sub muted" style="font-size:11px">'+sub+'</div></div>'
+    el.innerHTML='<div style="display:flex;align-items:center;gap:8px"><div class="bi-ck" style="font-size:20px;cursor:pointer;flex:none;user-select:none">'+(it._sel?'☑️':'⬜️')+'</div>'+imgHTML+'<div style="flex:1;min-width:0"><div style="font-size:10px;font-weight:800;color:#8aa0b3;letter-spacing:.3px">#'+(idx+1)+'</div><div class="bi-name" style="font-weight:700;font-size:14px">'+esc(name)+'</div><div class="bi-sub muted" style="font-size:11px">'+sub+'</div></div>'
       +'<input class="in bi-qty" type="number" inputmode="numeric" style="width:66px;text-align:center" value="'+(+it.qty||0)+'"><button class="bi-print" style="border:none;background:#e9f1f8;color:#0d2f4b;border-radius:8px;padding:6px 9px;font-weight:800">🏷️</button><button class="bi-del" style="border:none;background:#eef2f6;color:#5f6d7c;border-radius:8px;padding:6px 9px;font-weight:800">✕</button></div>'
       +'<div class="row2" style="margin-top:6px"><input class="in bi-color" list="dl-color" placeholder="Color"><input class="in bi-cc" inputmode="numeric" placeholder="Cód. color"></div>'
       +'<div class="row2" style="margin-top:6px"><input class="in bi-size" placeholder="Talla"><input class="in bi-cat" list="dl-cat" placeholder="Tipo (Polo, Hoodie…)"></div>'
       +'<div class="row2" style="margin-top:6px"><select class="in bi-gender"><option value="">Género —</option><option>Men</option><option>Ladies</option><option>Youth</option><option>Kid</option><option>Baby</option><option>Unisex</option></select><input class="in bi-sku" placeholder="SKU (editable)" style="font-size:12px"></div>'
       +'<div class="row2" style="margin-top:6px"><div><label class="fld" style="font-size:10px;margin-bottom:2px">Condición</label><select class="in bi-status">'+condOpts(it.status)+'</select></div><div></div></div>';
-    el.querySelector('.bi-qty').addEventListener('input',e=>{curBox.items[idx].qty=Math.max(0,parseInt(e.target.value,10)||0);$('#b-pieces').textContent=boxPieces();stampLoaded();renderBoxLoaded();renderBoxFilter();el.style.borderColor=(+curBox.items[idx].qty>0)?'#1a7f4e':'#e5e7eb';refreshManifest();});
+    el.querySelector('.bi-qty').addEventListener('input',e=>{curBox.items[idx].qty=Math.max(0,parseInt(e.target.value,10)||0);$('#b-pieces').textContent=boxPieces();stampLoaded();renderBoxLoaded();renderBoxFilter();var _ok=(+curBox.items[idx].qty>0);el.style.borderColor=_ok?'#1a7f4e':'#c9d4df';el.style.borderLeftColor=_ok?'#1a7f4e':'#0d2f4b';refreshManifest();});
     el.querySelector('.bi-del').addEventListener('click',()=>{curBox.items.splice(idx,1);renderBoxItems();});
-    el.querySelector('.bi-print').addEventListener('click',async()=>{const it2=curBox.items[idx];const n=await uiPrompt('Imprimir etiqueta 9×3',[it2.brand,it2.style,it2.color,it2.size].filter(Boolean).join(' ')+'\n¿Cuántas etiquetas de esta prenda?',(+it2.qty||1));if(n===null)return;const s=document.getElementById('boxpage');if(s)s.remove();printItems({brand:it2.brand,style:it2.style,color:it2.color,size:it2.size,gender:it2.gender||'',cat:it2.cat||'',upc:it2.upc||'',sku:it2.sku},Math.max(1,+n||1));});
+    el.querySelector('.bi-print').addEventListener('click',()=>handtagFlow([curBox.items[idx]],true));
     const syncHead=()=>{const p=curBox.items[idx];const hn=el.querySelector('.bi-name');if(hn)hn.textContent=[p.brand,p.style,p.color,p.size].filter(Boolean).join(' ')||p.sku||'';const hs=el.querySelector('.bi-sub');if(hs)hs.textContent=[(p.cc?('cód '+p.cc):''),(p.upc?('UPC '+p.upc):'sin UPC')].filter(Boolean).join(' · ');};
     const regen=()=>{const p=curBox.items[idx];if(!p.skuLocked){p.sku=genSku(p.brand,p.style,p.cc,p.size);const sk=el.querySelector('.bi-sku');if(sk)sk.value=p.sku;}syncHead();};
     const col=el.querySelector('.bi-color');col.value=it.color||'';col.addEventListener('input',e=>{curBox.items[idx].color=e.target.value.trim();regen();refreshManifest();});
@@ -3543,7 +3555,7 @@ function renderBoxItems(){saveBoxDraft();
     if(imgw&&fileI){imgw.addEventListener('click',()=>fileI.click());fileI.addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)boxItemImgFile(idx,f,el);e.target.value='';});}
     const ck=el.querySelector('.bi-ck');if(ck)ck.addEventListener('click',e=>{e.stopPropagation();curBox.items[idx]._sel=!curBox.items[idx]._sel;ck.textContent=curBox.items[idx]._sel?'☑️':'⬜️';el.style.background=curBox.items[idx]._sel?'#eef5fb':'';refreshBoxBulk();});
     if(it._sel)el.style.background='#eef5fb';
-    if(+it.qty>0)el.style.borderColor='#1a7f4e';
+    if(+it.qty>0){el.style.borderColor='#1a7f4e';el.style.borderLeftColor='#1a7f4e';}
     L.appendChild(el);
   });
   refreshManifest();refreshBoxBulk();
@@ -4341,6 +4353,46 @@ function itemLabel(d){
   el.innerHTML='<div class="l1">'+esc(line1)+'</div>'+(line2?'<div class="l2">'+esc(line2)+'</div>':'');
   if(code){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','bc');svg.dataset.code=code;svg.dataset.fmt=hasUpc?barFmt(d.upc):'CODE128';el.appendChild(svg);}
   return el;
+}
+/* ===== v122 · HANDTAG por pieza: Marca · Estilo · Color · Talla · UPC (o código interno) · precio opcional ===== */
+function upcCheck(d11){var s=0;for(var i=0;i<11;i++)s+=(+d11[i])*(i%2?1:3);return (10-s%10)%10;}
+function internalUpc(){var b='2'+('0000000000'+Math.floor(Math.random()*1e10)).slice(-10);return b+upcCheck(b);}
+async function codeForItem(it){
+  var u=(''+(it.upc||'')).replace(/\D/g,'');if(u.length>=8)return {code:u,internal:false};
+  if(it.ean)return {code:''+it.ean,internal:true};
+  var inv=null;try{var rr=await DB.bySku(it.sku);inv=Array.isArray(rr)?rr[0]:rr;}catch(e){}
+  if(inv){var iu=(''+(inv.upc||'')).replace(/\D/g,'');if(iu.length>=8){it.upc=iu;return {code:iu,internal:false};}if(inv.ean){it.ean=''+inv.ean;return {code:it.ean,internal:true};}}
+  for(var k=0;k<5;k++){var c=internalUpc();
+    try{var q=await fetch(SB_URL+'/rest/v1/wt_inventory?select=sku&or=(upc.eq.'+c+',ean.eq.'+c+')',{headers:sbHeaders()});var ex=q.ok?await q.json():[];if(ex.length)continue;
+      var w=await fetch(SB_URL+'/rest/v1/wt_inventory?sku=eq.'+encodeURIComponent(it.sku),{method:'PATCH',headers:sbHeaders({Prefer:'return=representation'}),body:JSON.stringify({ean:c})});
+      var got=w.ok?await w.json():[];if(!got.length){toast('No se pudo guardar el código interno de '+it.sku+' (¿SKU sin guardar? guarda la caja primero)','err');return {code:c,internal:true,unsaved:true};}
+      it.ean=c;return {code:c,internal:true};
+    }catch(e){return {code:c,internal:true,unsaved:true};}
+  }
+  return {code:'',internal:true};
+}
+function handtagEl(it,code,price){
+  var el=document.createElement('div');el.className='ht';
+  var st=[it.style?('Style '+it.style):'',it.color?('Color '+it.color):''].filter(Boolean);
+  el.innerHTML='<div class="hb">'+esc(it.brand||'')+'</div><div class="hs">'+esc(st.join(' · '))+'</div>'
+    +'<div class="hz"><small>SIZE</small><b>'+esc(canonSize?canonSize(it.size)||it.size||'':it.size||'')+'</b></div>'
+    +'<div class="hc"></div>'+(price?'<div class="hp">$'+esc((+price).toFixed(2))+'</div>':'<div></div>');
+  if(code){var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','bc');svg.dataset.code=code;svg.dataset.fmt=barFmt(code);el.querySelector('.hc').appendChild(svg);}
+  return el;
+}
+async function handtagFlow(list,single){
+  list=(list||[]).filter(function(x){return x&&x.sku;});
+  if(!list.length){toast('No hay prendas con cantidad para etiquetar','err');return;}
+  var n;
+  if(single){var it=list[0];var c=await uiPrompt('🏷️ Handtag',[it.brand,it.style,it.color,it.size].filter(Boolean).join(' ')+'\n¿Cuántas piezas? (1 handtag por pieza)',(+it.qty||1));if(c===null)return;n=[Math.max(1,parseInt(c,10)||1)];}
+  else{n=list.map(function(x){return +x.qty||0;});var tot=n.reduce(function(s,v){return s+v;},0);
+    var okb=await uiConfirm('🏷️ Handtags de la caja','Se imprimen '+tot+' handtags (1 por pieza) de '+list.length+' productos.\nLas prendas sin UPC reciben un código interno que se guarda en el PML.',{okText:'Seguir'});if(!okb)return;}
+  var pr=await uiPrompt('Precio (opcional)','Escribe el precio para imprimirlo en el handtag, o déjalo vacío para no poner precio.'+(single?'':'\n(Se usa el mismo precio para todas)'),'');if(pr===null)return;
+  var price=parseFloat((''+pr).replace(/[^0-9.]/g,''));if(!(price>0))price=0;
+  var pa=$('#printArea');pa.innerHTML='';var nuevos=0;
+  for(var i=0;i<list.length;i++){if(!n[i])continue;var r=await codeForItem(list[i]);if(r.internal&&!r.unsaved)nuevos++;for(var k=0;k<n[i];k++)pa.appendChild(handtagEl(list[i],r.code,price));}
+  renderBarcodes();if(nuevos)toast('Código interno asignado/usado en '+nuevos+' productos sin UPC','ok');
+  setTimeout(function(){window.print();},200);
 }
 function printItems(d,count){
   count=Math.max(1,count|0);const pa=$('#printArea');pa.innerHTML='';
