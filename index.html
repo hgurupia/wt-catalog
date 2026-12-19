@@ -404,6 +404,10 @@ textarea.in{width:100%;font-family:inherit;resize:vertical}
   #hj-body .hst{font-size:11px;font-weight:800;color:#1a7f4e;white-space:nowrap}
   #hj-body tr.sel td{background:#fff4e6 !important}
   #hj-body tfoot td{font-weight:900;background:#f1f5f9}
+
+  #hj-body .hrb{border:1.5px solid #cbd5e1;background:#fff;border-radius:9px;padding:7px 9px;font-weight:800;font-size:13px;cursor:pointer;margin:0 2px}
+  #hj-body .hrb.o{background:#f28c1e;border-color:#f28c1e;color:#fff}
+  #hj-body .hrb:disabled{opacity:.3;cursor:default}
 </style>
 </head>
 <body>
@@ -1639,7 +1643,7 @@ async function openSummary(){if(!INVROWS||!INVROWS.length){toast('Abre primero e
 $$('#s-sum .sumtbl th.ths').forEach(function(th){th.addEventListener('click',function(){var k=th.getAttribute('data-k');if(SUMSORTK===k)SUMSORTD=-SUMSORTD;else{SUMSORTK=k;SUMSORTD=(k==='k')?1:-1;}renderSum();});});})();
 
 /* =================== COLORES S&S (mapa bidireccional) =================== */
-var APP_VER='v135';
+var APP_VER='v136';
 // Condiciones de la prenda (default: New)
 var CONDS=['New','As new no hand tag','Good conditions','Liquidation'];
 function condOpts(val,withBlank){val=(val==null?'':(''+val));var o=withBlank?'<option value="">—</option>':'';var def=val||'New';return o+CONDS.map(function(c){return '<option'+(def===c?' selected':'')+'>'+c+'</option>';}).join('');}
@@ -4139,19 +4143,19 @@ function hjRender(){
   h+='<div class="hjbar"><span class="bkc" id="hj-selall">☑︎ Todas</span><span style="font-weight:800;font-size:13px">'+nsel+' sel.</span><span style="flex:1"></span>'
     +'<span class="bkc o" data-hjact="box">📦 Poner en caja</span><span class="bkc" data-hjact="ht">🏷️ Handtags</span><span class="bkc" data-hjact="slip">📄 Packing slip</span><span class="bkc" data-hjact="exp">⬆️ Exportar al PML</span><span class="bkc" data-hjact="xls">⬇️ Excel</span><span class="bkc" data-hjact="del">🗑</span></div>';
   if(!HJ.rows.length){h+='<div style="color:#64748b;padding:12px">Escribe marca y estilo arriba y pulsa «+ Estilo»: se cargan todos sus colores y tallas. O escanea un UPC.</div>';el.innerHTML=h;hjBind();return;}
-  h+='<div class="hjwrap"><table><thead><tr><th>☐</th><th></th><th style="text-align:left">Marca · Estilo</th><th style="text-align:left">Color</th>'+S.map(function(s){return '<th>'+esc(s)+'</th>';}).join('')+'<th>Total</th><th>Estado</th></tr></thead><tbody>';
+  h+='<div class="hjwrap"><table><thead><tr><th>☐</th><th></th><th style="text-align:left">Marca · Estilo</th><th style="text-align:left">Color</th>'+S.map(function(s){return '<th>'+esc(s)+'</th>';}).join('')+'<th>Total</th><th>Cargar</th><th>Estado</th></tr></thead><tbody>';
   HJ.rows.forEach(function(r){var rt=hjRowTot(r);
     var st=[];if(r.box&&r.box.length)st.push('✓ '+r.box.join(', '));if(r.tag)st.push('✓ etiquetado');if(r.exp)st.push('✓ PML');
     h+='<tr data-st="'+esc(r.style)+'"'+(r.sel?' class="sel"':'')+'><td><input type="checkbox" data-sel="'+r.id+'"'+(r.sel?' checked':'')+' style="width:20px;height:20px"></td><td>'+(r.img?'<img src="'+esc(r.img)+'" loading="lazy">':'')+'</td>'
       +'<td class="hl"><b>'+esc(r.brand)+'</b> '+esc(r.style)+'<small>'+esc([r.gender,r.cat].filter(Boolean).join(' '))+'</small></td><td class="hl">'+esc(r.color)+(r.cc?'<small>#'+esc(r.cc)+'</small>':'')+'</td>'
       +S.map(function(s){var c=r.cells[s];if(!c)return '<td style="color:#cbd5e1">·</td>';var q=+c.q||0;return '<td><input class="hq'+(c.ex?'':' nw')+(q?' has':'')+'" inputmode="numeric" pattern="[0-9]*" data-r="'+r.id+'" data-s="'+esc(s)+'" value="'+(q||'')+'" placeholder="'+(c.ex?'0':'+')+'"></td>';}).join('')
-      +'<td class="ht" data-rt="'+r.id+'">'+rt+'</td><td><span class="hst">'+esc(st.join(' · '))+'</span></td></tr>';});
-  h+='</tbody><tfoot><tr><td colspan="4" style="text-align:right">Total</td>'+S.map(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});return '<td data-ct="'+esc(s)+'">'+(v||'')+'</td>';}).join('')+'<td id="hj-gt">'+tot+'</td><td></td></tr></tfoot></table></div>'
+      +'<td class="ht" data-rt="'+r.id+'">'+rt+'</td><td style="white-space:nowrap"><button class="hrb o" data-rowact="box" data-r="'+r.id+'"'+(rt?'':' disabled')+' title="Poner esta fila en una caja">📦 Caja</button><button class="hrb" data-rowact="ht" data-r="'+r.id+'"'+(rt?'':' disabled')+' title="Handtags de esta fila">🏷️</button></td><td><span class="hst">'+esc(st.join(' · '))+'</span></td></tr>';});
+  h+='</tbody><tfoot><tr><td colspan="4" style="text-align:right">Total</td>'+S.map(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});return '<td data-ct="'+esc(s)+'">'+(v||'')+'</td>';}).join('')+'<td id="hj-gt">'+tot+'</td><td></td><td></td></tr></tfoot></table></div>'
     +'<div style="font-size:12px;color:#64748b;margin-top:6px">Casilla punteada (+) = SKU que aún no existe en el PML; se crea al exportar, al poner en caja o al imprimir handtags.</div>';
   el.innerHTML=h;hjBind();
   if(HJB.brand)hjBrandRows(HJB.brand);
 }
-function hjTotals(){var gt=0;HJ.rows.forEach(function(r){var e=$('#hj-body [data-rt="'+r.id+'"]');var v=hjRowTot(r);gt+=v;if(e)e.textContent=v;});
+function hjTotals(){var gt=0;HJ.rows.forEach(function(r){var e=$('#hj-body [data-rt="'+r.id+'"]');var v=hjRowTot(r);gt+=v;if(e)e.textContent=v;hjA('#hj-body [data-rowact][data-r="'+r.id+'"]').forEach(function(b){b.disabled=!v;});});
   hjSizes().forEach(function(s){var v=0;HJ.rows.forEach(function(r){if(r.cells[s])v+=(+r.cells[s].q||0);});var e=$('#hj-body [data-ct="'+s+'"]');if(e)e.textContent=v||'';});var g=$('#hj-gt');if(g)g.textContent=gt;}
 function hjBind(){
   var el=$('#hj-body');if(el._b)return;el._b=1;
@@ -4169,6 +4173,7 @@ function hjBind(){
     if(t2.id==='hj-addcol'){hjAddColor();return;}
     if(t2.id==='hj-ren'){uiPrompt('Nombre de la hoja','',HJ.name).then(function(n){if(n&&n.trim()){HJ.name=n.trim();$('#hj-title').textContent='🗂️ '+HJ.name;hjSaveNow();}});return;}
     if(t2.id==='hj-selall'){var all=HJ.rows.length&&HJ.rows.every(function(r){return r.sel;});HJ.rows.forEach(function(r){r.sel=!all;});hjRender();return;}
+    var ra=t2.closest('[data-rowact]');if(ra){var rr=HJ.rows.find(function(x){return x.id===ra.getAttribute('data-r');});if(rr)hjAct(ra.getAttribute('data-rowact'),[rr]);return;}
     var a=t2.closest('[data-hjact]');if(a){hjAct(a.getAttribute('data-hjact'));}
   });
 }
@@ -4181,8 +4186,8 @@ async function hjExport(rows,quiet){
   if(!quiet)toast(n?('⬆️ '+n+' SKUs nuevos creados en el PML'):'Todo ya estaba en el PML','ok');
   return n;
 }
-async function hjAct(k){
-  var rows=hjSelRows();
+async function hjAct(k,only){
+  var rows=only||hjSelRows();
   if(k==='del'){if(!rows.length){toast('Selecciona filas','err');return;}var ok=await uiConfirm('Quitar filas','¿Quitar '+rows.length+' filas de la hoja? (No toca cajas ni el PML)',{okText:'Quitar'});if(!ok)return;HJ.rows=HJ.rows.filter(function(r){return !r.sel;});hjSave();hjRender();return;}
   if(!rows.length){toast('Marca las filas con ☐ (o ☑︎ Todas)','err');return;}
   var its=hjItems(rows),pz=its.reduce(function(s,x){return s+x.qty;},0);
